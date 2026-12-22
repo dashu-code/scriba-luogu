@@ -12,9 +12,11 @@ const scripts = [
   read('kit.js'),
   read('class.js'),
   read('community.js'),
+  read('credits.js'),
+  read('board.js'),
   read('panel.js'),
 ].join('\n');
-const styles = ['theme.css', 'class.css'].map(read).join('\n');
+const styles = ['theme.css', 'class.css', 'board.css'].map(read).join('\n');
 const html = read('index.html')
   .replace('/* STYLES */', () => styles)
   .replace('/* SCRIPTS */', () => scripts);

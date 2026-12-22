@@ -1,0 +1,32 @@
+name: 发布版本与贡献记账
+on:
+  push:
+    branches: [main]
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: node build.cjs --check && node test/verify.cjs && node review/rubric/check.cjs && node test/review.cjs && node test/credit.cjs
+  credit:
+    needs: check
+    if: github.repository == 'dashu-code/scriba-luogu' && contains(github.event.head_commit.message, 'Scriba-Accept: #')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: read
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: node review/credit.cjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

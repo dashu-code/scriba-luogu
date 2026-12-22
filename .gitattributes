@@ -1,2 +1,3 @@
 * text=auto eol=lf
 /docs/index.html linguist-generated=true
+/docs/history/*.html linguist-generated=true

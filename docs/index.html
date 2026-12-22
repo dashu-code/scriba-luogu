@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://api.github.com; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <title>Scriba · 最大子段和 | 读懂 P1115</title><style>:root {
   --ink: #192f2d;
   --dim: #607370;
@@ -2733,6 +2733,269 @@ footer a {
     align-items: stretch;
   }
 }
+
+.boardgrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(275px, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.boardrail {
+  display: grid;
+  gap: 16px;
+}
+.pane {
+  padding: 24px;
+}
+.pane h2 {
+  font-size: 18px;
+}
+.pane p,
+.boardcopy {
+  font-size: 14px;
+  color: #4d675f;
+  line-height: 1.85;
+  margin: 12px 0;
+}
+.pane p.fine {
+  margin: 20px 0 0;
+}
+.pane a,
+.entry a {
+  overflow-wrap: anywhere;
+}
+.boardrail .btn {
+  margin: 4px 0 15px;
+  width: 100%;
+}
+.boardrail .sharebar {
+  justify-content: space-between;
+}
+.pointlist {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+.pointlist > div,
+.paneltop,
+.rankline,
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.pointlist > div {
+  font-size: 14px;
+}
+.pointlist b,
+.rankline strong {
+  color: var(--green);
+  font: 600 18px var(--mono);
+}
+.boardstatus,
+.byline {
+  font-size: 13px;
+  color: var(--dim);
+}
+.boardstatus {
+  margin-top: 14px;
+}
+.entry,
+.rankline,
+.change {
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+  padding-top: 16px;
+}
+.entry h3 {
+  margin: 7px 0 10px;
+}
+.entry h3 a {
+  font-size: 16px;
+  color: var(--ink);
+  line-height: 1.65;
+}
+.entry h3 a:hover {
+  text-decoration: underline;
+}
+.meta {
+  justify-content: start;
+  gap: 7px 18px;
+}
+.meta a,
+.meta b {
+  font-size: 13px;
+}
+.meta b {
+  color: #5e6b68;
+}
+.rankline span {
+  flex: 1;
+  min-width: 80px;
+}
+.rankline > b {
+  width: 24px;
+  font: 600 15px var(--mono);
+  color: var(--dim);
+}
+.boardempty {
+  margin: 22px 0 0;
+  border-top: 1px solid var(--line);
+  padding: 38px 0;
+  text-align: center;
+  color: var(--dim);
+}
+.boardempty > svg {
+  width: 45px;
+  height: 45px;
+  color: #29926f;
+  margin-bottom: 10px;
+}
+.boardempty h3 {
+  font-size: 18px;
+}
+.revision {
+  margin-top: 16px;
+  padding: 16px 18px;
+  border-radius: 10px;
+  background: #f5f7f6;
+}
+.revision.new {
+  background: #edf8f1;
+  color: var(--green);
+}
+.revision p {
+  margin: 7px 0 0;
+}
+.change .row {
+  flex-wrap: wrap;
+}
+.boardgrid .link {
+  font-size: 14px;
+}
+.boardgrid a {
+  font-size: 14px;
+}
+.boardgrid .actions {
+  margin-top: 20px;
+}
+.loglink {
+  margin-bottom: 16px;
+  padding: 13px var(--pad);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+.mastin {
+  gap: 28px;
+}
+nav {
+  gap: 20px;
+}
+@media (max-width: 1010px) {
+  .mastin {
+    gap: 14px;
+  }
+  nav {
+    gap: 10px;
+  }
+  nav button {
+    font-size: 13px;
+    gap: 4px;
+  }
+  .mastin .brand span {
+    display: none;
+  }
+  .boardgrid .pane {
+    padding: 18px;
+  }
+}
+@media (max-width: 850px) {
+  .boardgrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mastin nav button svg {
+    display: none;
+  }
+  .boardrail {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .mastin .righttools {
+    margin-left: auto;
+  }
+  nav {
+    gap: 12px;
+  }
+}
+@media (max-width: 680px) {
+  .mastin {
+    gap: 0;
+  }
+  .mastin .brand span {
+    display: block;
+  }
+  .mastin nav {
+    gap: 4px;
+    justify-content: space-between;
+  }
+  .mastin nav button {
+    font-size: 13px;
+  }
+  .boardrail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pane .paneltop {
+    gap: 8px;
+  }
+  .boardgrid .pane {
+    padding: 16px;
+  }
+  .boardgrid .pick {
+    font-size: 13px;
+    padding: 6px 8px;
+  }
+  .boardgrid .actions {
+    align-items: stretch;
+  }
+  .boardgrid .actions .btn {
+    font-size: 13px;
+  }
+  .boardgrid .link {
+    font-size: 13px;
+  }
+  .entry h3 a {
+    font-size: 15px;
+  }
+}
+@media (max-width: 380px) {
+  .mastin nav button {
+    font-size: 12px;
+  }
+  .boardgrid .pane {
+    padding: 13px;
+  }
+  .boardgrid .pick {
+    font-size: 12px;
+    padding: 6px;
+  }
+  .paneltop .link {
+    font-size: 12px;
+  }
+  .rankline {
+    gap: 7px;
+  }
+  .boardgrid .actions {
+    flex-direction: column;
+  }
+  .mastin nav {
+    gap: 2px;
+  }
+}
 </style></head>
 <body>
 <header class="mast"><div class="wrap mastin">
@@ -2741,7 +3004,8 @@ footer a {
   <button data-act="learn"><i data-ic="panel"></i>读题与推演</button>
   <button data-act="quiz"><i data-ic="pen"></i>换数自测</button>
   <button data-act="audit"><i data-ic="scan"></i>教学评审</button>
-  <button data-act="log"><i data-ic="book"></i>贡献记录</button>
+  <button data-act="log"><i data-ic="book"></i>本机记录</button>
+  <button data-act="board"><i data-ic="medal"></i>共建榜</button>
  </nav>
  <div class="righttools"><button class="link together" data-act="join"><i data-ic="user"></i>参与共建</button><button class="iconbtn" data-act="help" aria-label="帮助与重置"><i data-ic="help"></i></button></div>
 </div></header>
@@ -2868,7 +3132,7 @@ const guide = [
   ],
   [
     '遇到 −1，就应该断开吗？',
-    '别急着断。前一段有 3，加上 −1 还剩 2。如果下一项是 2，带着这份积累能凑到 4；如果断开，就只能从 2 重新开始。',
+    '绿色必须选到第 4 项，所以取第 3–4 项，3 − 1 = 2。橙色可以提前结束，只拿第 3 项就有 3。把绿色的 2 留到下一步，再接上 2 就能得到 4。',
   ],
   [
     '刚刚留下的 2 有什么用？',
@@ -2992,7 +3256,7 @@ function evaluate(entry, history) {
 function addExample(db, entry) {
   const t = evaluate(entry, db.examples);
   if (db.examples.some((x) => x.k === t.k && String(t.a) === String(x.a)))
-    throw Error('这个例子和误解已对照过，请到贡献记录查看。');
+    throw Error('这个例子和误解已对照过，请到本机记录查看。');
   if (db.examples.length >= 60) throw Error('演示记录已满。可在帮助中重置。');
   db.examples.push(t);
   return t;
@@ -3142,6 +3406,11 @@ const data = () => scenes[scene].values;
 const maxStep = () => data().length - 1;
 function navigate(route) {
   stop();
+  if (view === 'board' && route !== 'board' && location.hash === '#community') {
+    const url = new URL(location.href);
+    url.hash = route === 'learn' ? new URL(replayLink(data(), step)).hash : '';
+    history.replaceState(null, '', url);
+  }
   view = route;
   $('learn').hidden = route !== 'learn';
   $('other').hidden = route === 'learn';
@@ -3150,6 +3419,7 @@ function navigate(route) {
   if (route === 'learn') render();
   else if (route === 'quiz') showQuiz();
   else if (route === 'audit') audit();
+  else if (route === 'board') showBoard();
   else log();
   window.scrollTo(0, 0);
 }
@@ -3314,6 +3584,10 @@ function replayLink(a, i) {
   return `${site}#a=${a.join(',')}&step=${i + 1}`;
 }
 function restoreLink() {
+  if (location.hash === '#community') {
+    openBoard();
+    return;
+  }
   if (!location.hash.startsWith('#a=')) return;
   const params = new URLSearchParams(location.hash.slice(1));
   try {
@@ -3335,7 +3609,7 @@ function join() {
  <p>不必会编程。先做一道自测，再告诉我们：哪一步让你停下来想了很久？</p>
  <h3>说说没看懂的地方</h3><p>在推演页点击「这一步没看懂」。我们会带上数列、步骤和回放链接。可以复制给朋友，或到 GitHub 公开提问。</p>
  <h3>贡献一个更好的例子</h3><p>在「教学评审」选一个误解，输入一组数验证。点击「分享例子」就能带上对照结果，不用自己整理。</p>
- <h3>想直接改讲解或代码？</h3><p><a target="_blank" rel="noopener noreferrer" href="${repo}/blob/main/CONTRIBUTING.md">阅读贡献指南 ↗</a>　<a target="_blank" rel="noopener noreferrer" href="${repo}/issues">查看公开反馈 ↗</a></p></div>
+ <h3>公开反馈会怎样处理？</h3><p>用 GitHub 账号发帖后，Qwen3 会做教学初审。改进被正式收录后再记公开分。<button type="button" class="link" data-act="board">查看共建榜 →</button></p><h3>想直接改讲解或代码？</h3><p><a target="_blank" rel="noopener noreferrer" href="${repo}/blob/main/CONTRIBUTING.md">阅读贡献指南 ↗</a>　<a target="_blank" rel="noopener noreferrer" href="${repo}/issues">查看公开反馈 ↗</a></p></div>
  <div class="actions">${button('toFeedback', '提学习反馈', 'pen', 'btn primary')}${button('toAudit', '试着补个例子', 'layers')}</div>`,
   );
 }
@@ -3365,7 +3639,7 @@ function previewDraft(title, body) {
     '分享给维护者',
     `<p>这份草稿只在你的浏览器里。<strong>没有 GitHub 账号</strong>也可以复制，发给邀请你的朋友。</p>
  <label class="field">${esc(title)}<textarea rows="8" id="draft" readonly>${esc(body)}</textarea></label>
- <div class="notice warn">${ic('info')}<span>检查是否含个人信息。前往 GitHub 会把这份内容带到新建页面，并可能留在浏览历史中。登录并确认提交后，所有人都能看到。</span></div>
+ <div class="notice warn">${ic('info')}<span>检查是否含个人信息。前往 GitHub 会把这份内容带到新建页面，并可能留在浏览历史中。登录并确认提交后内容公开，GitHub Actions 会在运行器上执行 AI 初审。</span></div>
  <div class="actions">${button('copyDraft', '复制给朋友', 'book', 'btn primary')}<a class="btn outline" id="githubDraft" target="_blank" rel="noopener noreferrer" href="${esc(issue.href)}">去 GitHub 提交 ↗</a></div>`,
   );
 }
@@ -3380,6 +3654,227 @@ async function copyDraft() {
     field.select();
     $('error').textContent = '已选中，请长按复制或按 Ctrl+C。';
   }
+}
+
+'use strict';
+// Only authenticated bot receipts written after a main-branch release count. Never use local storage or quoted usernames for scoring.
+const botUid = 41898282;
+const ownerUid = 191487565;
+const publicPoints = { note: 2, example: 3, patch: 5 };
+const topicLabels = {
+  task: '题意与规模',
+  example: '教学样例',
+  logic: '思路推导',
+  state: '两个变量的区别',
+  code: '动画与代码',
+  other: '待复核',
+};
+function officialMessage(c) {
+  return (
+    c.user?.type === 'Bot' &&
+    c.user.id === botUid &&
+    typeof c.body === 'string' &&
+    Number.isSafeInteger(c.id)
+  );
+}
+function receipt(c) {
+  if (!officialMessage(c)) return null;
+  const m = /^<!-- scriba-credit-v1 (\d+) (\d+) (note|example|patch) ([0-9a-f]{40}) -->/.exec(c.body);
+  return m ? { number: +m[1], uid: +m[2], kind: m[3], sha: m[4], id: c.id } : null;
+}
+function readVerdict(c) {
+  if (!officialMessage(c)) return null;
+  const m =
+    /^<!-- scriba-v1 ([a-f0-9]{64}) (qwen3-4b|none) (task|example|logic|state|code|other) (adopt|clarify|manual) -->/.exec(
+      c.body,
+    );
+  if (!m) return null;
+  const newExample = /^\r?\n<!-- scriba-new-example-v1 -->/.test(c.body.slice(m[0].length));
+  return { digest: m[1], model: m[2], topic: m[3], decision: m[4], id: c.id, newExample };
+}
+function tally(issues, comments) {
+  const people = new Map(),
+    rows = [],
+    seen = new Set(),
+    indexed = new Map();
+  for (const c of comments) {
+    const id = Number(c.issue_url?.split('/').pop());
+    if (!Number.isSafeInteger(id) || !officialMessage(c)) continue;
+    if (!indexed.has(id)) indexed.set(id, []);
+    indexed.get(id).push(c);
+  }
+  for (const issue of issues) {
+    const { number: n, user: u } = issue;
+    if (
+      !Number.isSafeInteger(n) ||
+      n < 2 ||
+      seen.has(n) ||
+      !Number.isSafeInteger(u?.id) ||
+      u.type !== 'User' ||
+      !/^[A-Za-z0-9-]{1,39}$/.test(u.login)
+    )
+      continue;
+    seen.add(n);
+    const notes = (indexed.get(n) || []).sort((a, b) => a.id - b.id);
+    const vote = notes.map(readVerdict).filter(Boolean).at(-1);
+    const item = notes
+      .map(receipt)
+      .find(
+        (t) =>
+          t && t.number === n && t.uid === u.id && Boolean(issue.pull_request) === (t.kind === 'patch'),
+      );
+    if (!item && !vote && !/^\[(P1115|教学反馈|教学建议)\]/.test(issue.title)) continue;
+    const points = item && u.id !== ownerUid ? publicPoints[item.kind] : 0;
+    if (points) {
+      const person = people.get(u.id) || { id: u.id, login: u.login, points: 0, count: 0 };
+      person.points += points;
+      person.count++;
+      people.set(u.id, person);
+    }
+    rows.push({
+      number: n,
+      login: u.login,
+      points,
+      item,
+      vote,
+      closed: issue.state === 'closed',
+      title: String(issue.title).slice(0, 120),
+    });
+  }
+  return {
+    rows: rows.sort((a, b) => b.number - a.number),
+    people: [...people.values()].sort((a, b) => b.points - a.points || b.count - a.count || a.id - b.id),
+  };
+}
+if (typeof module !== 'undefined' && module.exports)
+  module.exports = { receipt, readVerdict, tally, publicPoints, ownerUid };
+
+let activeTab = 'feed',
+  publicData = null,
+  loading = null,
+  boardError = '';
+const publicLink = (href, text) =>
+  `<a href="${esc(href)}" rel="noopener noreferrer" target="_blank">${esc(text)} ↗</a>`;
+const issueURL = (n) => repo + '/issues/' + n;
+const communityTabs = [
+  ['feed', '公开评审'],
+  ['ranks', '贡献榜'],
+  ['versions', '版本回看'],
+];
+function openBoard(tab = 'feed') {
+  activeTab = tab;
+  if (location.protocol !== 'file:' && location.hash !== '#community')
+    history.replaceState(null, '', '#community');
+  navigate('board');
+}
+async function loadPublic() {
+  if (loading) return loading;
+  boardError = '';
+  async function pages(resource) {
+    const result = [];
+    for (let page = 1; page <= 10; page++) {
+      const url = new URL('https://api.github.com/repos/dashu-code/scriba-luogu/' + resource);
+      url.searchParams.set('per_page', '100');
+      url.searchParams.set('page', String(page));
+      if (resource === 'issues') url.searchParams.set('state', 'all');
+      const response = await fetch(url, {
+        credentials: 'omit',
+        referrerPolicy: 'no-referrer',
+        redirect: 'error',
+        cache: 'no-cache',
+        signal: AbortSignal.timeout(12000),
+      });
+      if (!response.ok) throw Error('github');
+      const list = await response.json();
+      if (!Array.isArray(list)) throw Error('github');
+      result.push(...list);
+      if (list.length < 100) return result;
+    }
+    throw Error('incomplete');
+  }
+  loading = Promise.all([pages('issues'), pages('issues/comments')])
+    .then(([issues, comments]) => {
+      publicData = {
+        ...tally(issues, comments),
+        time: new Date().toLocaleTimeString('zh-CN', { hour12: false }),
+      };
+    })
+    .catch(() => {
+      boardError =
+        '暂时读不到 GitHub。' + (publicData ? '仍显示上次读取的结果。' : '当前没有可显示的在线数据。');
+    })
+    .finally(() => {
+      loading = null;
+      if (view === 'board') renderBoard();
+    });
+  if (view === 'board') renderBoard();
+  return loading;
+}
+function feedHTML() {
+  const rows = publicData.rows;
+  if (!rows.length)
+    return '<div class="boardempty">还没有公开的课堂反馈。试着说说你最想补讲的那一步。</div>';
+  return rows
+    .map((r) => {
+      const item = r.item,
+        v = r.vote;
+      const title = esc(r.title),
+        url = issueURL(r.number);
+      const verdict = v
+        ? `${v.model === 'none' ? '人工复核' : 'AI 初审 · ' + topicLabels[v.topic]} · ${{ adopt: '建议采纳', clarify: '建议补充', manual: '待复核' }[v.decision]}`
+        : '等待评审';
+      return `<article class="entry"><div class="row"><span class="byline">#${r.number}　${esc(r.login)}</span>${badge(item ? 'fixed' : r.closed ? 'draft' : 'manual', item ? '已收录' : r.closed ? '已关闭' : '讨论中')}</div>
+  <h3><a href="${url}" target="_blank" rel="noopener noreferrer">${title} ↗</a></h3><div class="meta">${v ? publicLink(url + '#issuecomment-' + v.id, verdict) : esc(verdict)}${item ? publicLink(repo + '/commit/' + item.sha, '版本 ' + item.sha.slice(0, 7)) : ''}${item ? `<b>${r.points ? '+' + r.points + ' 分' : '维护者 · 不计分'}</b>` : ''}</div></article>`;
+    })
+    .join('');
+}
+function rankHTML() {
+  const people = publicData.people;
+  return (
+    `<p class="boardcopy">${people.length} 位贡献者 · 只统计已收录的反馈和补丁。维护者不参榜。</p>` +
+    (people.length
+      ? people
+          .map(
+            (p, i) =>
+              `<div class="rankline"><b>${i + 1}</b><span>${publicLink('https://github.com/' + p.login, p.login)}</span><small>收录 ${p.count} 条</small><strong>${p.points} 分</strong></div>`,
+          )
+          .join('')
+      : `<div class="boardempty">${ic('medal')}<h3>还没有同学上榜</h3><p>试试在「教学评审」补一组能区分错误方法的数。</p>${button('audit', '试着补个例子', 'layers', 'btn outline')}</div>`)
+  );
+}
+function versionsHTML() {
+  const prev =
+    '别急着断。前一段有 3，加上 −1 还剩 2。如果下一项是 2，带着这份积累能凑到 4；如果断开，就只能从 2 重新开始。';
+  return `<section class="change"><div class="row"><h3>第 4 步 · 两条色带为什么分开了？</h3>${publicLink(issueURL(2), '改进 #2')}</div>
+ <div class="revision"><b>原讲解 · v1</b><p>${esc(prev)}</p></div>
+ <div class="revision new"><b>修订后 · v2</b><p>${esc(guide[3][1])}</p></div>
+ <div class="actions">${button('fourth', '回到第 4 步', 'diagram', 'btn primary')}<a class="btn outline" href="${site}history/v1.html#a=2,-4,3,-1,2,-4,3&step=4" target="_blank" rel="noopener noreferrer">打开旧版动画 ↗</a></div>
+ <p class="fine">${publicLink(repo + '/commits/main/docs/index.html', '全部发布记录')}　${publicLink(repo + '/commit/f1c12baa7740f693745c8f167784aa6486881055', '首版源码')}</p></section>`;
+}
+function renderBoard() {
+  const live = activeTab !== 'versions';
+  const main = live
+    ? publicData
+      ? activeTab === 'ranks'
+        ? rankHTML()
+        : feedHTML()
+      : ''
+    : versionsHTML();
+  $('other').innerHTML =
+    topbar('共建课堂', '从一条学习疑问，追踪到一次讲解修改。') +
+    `<div class="boardgrid"><section class="paper pane">
+ <div class="paneltop"><div class="seg">${communityTabs.map(([id, name], i) => `<button class="pick" data-act="switchBoard" data-no="${i}" aria-pressed="${activeTab === id}">${name}</button>`).join('')}</div>${live ? `<button data-act="refresh" class="link" ${loading ? 'disabled' : ''}>${ic('reset')}刷新</button>` : ''}</div>
+ ${live ? `<div class="boardstatus" role="status">${loading ? '正在读取 GitHub 公开记录…' : boardError || (publicData ? `GitHub · ${esc(publicData.time)} 读取` : '仅在联网后读取公开记录。')} ${boardError ? publicLink(repo + '/issues', '直接去 GitHub') : ''}</div>` : ''}
+ ${main}</section>
+ <div class="boardrail"><section class="paper pane"><h2>${ic('user')}怎么参与</h2><p>在卡住的那一步写下疑问，登录 GitHub 确认发帖。评审和贡献都认发帖的账号，无需另建账户。</p>
+ ${button('toFeedback', '提学习反馈', 'pen', 'btn primary')}<div class="sharebar">${publicLink(repo + '/issues/1', '新手讨论区')}${button('log', '本机草稿', 'book', 'link')}</div></section>
+ <section class="paper pane"><h2>${ic('medal')}收录后才记分</h2><div class="pointlist"><div>指出学习卡点<b>+2</b></div><div>补充有效反例<b>+3</b></div><div>提交教学补丁<b>+5</b></div></div>
+ <p>AI 初审只给建议。维护者确认收录并发布后，由程序记分。同一条贡献只记一次。本机练习分不计入公开排名。</p>${publicLink(repo + '/blob/main/CONTRIBUTING.md', '评审与复核规则')}</section></div></div>`;
+}
+function showBoard() {
+  renderBoard();
+  if (location.protocol === 'https:' && activeTab !== 'versions' && !publicData && !loading && !boardError)
+    loadPublic();
 }
 
 function feedback() {
@@ -3469,7 +3964,10 @@ function see(i) {
 function log() {
   const earned = db.examples.reduce((x, y) => x + y.points, 0);
   $('other').innerHTML =
-    topbar('贡献记录', '演示分奖励首次补齐教学盲点。没有看懂也可以发言，反馈不必附带完整解法。') +
+    topbar('本机记录', '这里的练习分不参与排名；草稿保存在当前浏览器，提交到 GitHub 后维护者才能看到。') +
+    '<section class="paper loglink">想看公开评审、贡献分和版本变动？' +
+    button('board', '查看共建榜', 'medal', 'link') +
+    '</section>' +
     `<div class="totals">${[
       ['我的演示分', earned],
       ['已覆盖的误解', `${earned / 3} / 3`],
@@ -3507,9 +4005,9 @@ function help() {
   modal(
     '使用说明',
     `<div class="helptext"><p>本页针对 P1115 重新设计。顶部是按洛谷题意改写的任务与原题样例；「四数热身」保留旧稿的小例子。初次打开定位到最容易误解的第 4 步。用左右键切换、空格播放，或点「从头演示」。</p>
- <h3>哪些内容由 AI 完成？</h3><p>精讲由 AI 辅助编写，DeepSeek Flash 事先审阅旧稿并参与制作练习。评审意见经过编辑和数学核对。网页不会实时调用模型，用户反馈默认只保存在本机。可在贡献记录中分享。</p>
+ <h3>哪些内容由 AI 完成？</h3><p>精讲由 AI 辅助编写，DeepSeek Flash 事先审阅旧稿并参与制作练习。评审意见经过编辑和数学核对。本机草稿不会提交给 AI。使用网页链接公开发帖后，GitHub Actions 会在独立运行器上用 Qwen3 4B 初审，建议来自预写的教学提示。共建榜按需读取公开 GitHub 数据。</p>
  <h3>怎样判断反例有效？</h3><p>针对选定的误解，分别用错误策略、动态规划和非空段枚举计算。两种正确算法一致且与错误方法不同，才算这组数能说明问题。能区分一个误解并不代表覆盖整道题。</p>
- <h3>如何记分？</h3><p>在旧稿副本上练习，同一种误解只给首次有效反例加 3 分。主观意见留待复核，不按字数、例子长度或投诉次数加减分。</p></div><div class="actions">${button('close', '知道了', '', 'btn primary')}${button('reset', '重置本机练习', 'reset')}</div>`,
+ <h3>如何记分？</h3><p>本机练习中，同一种误解只给首次有效反例加 3 分，不计入共建榜。公开提交的学习卡点、有效反例、教学补丁经维护者收录后，分别记 2、3、5 分。对初审有异议，请在原帖留言申请复核。</p></div><div class="actions">${button('close', '知道了', '', 'btn primary')}${button('reset', '重置本机练习', 'reset')}</div>`,
   );
 }
 function reset() {
@@ -3542,6 +4040,13 @@ const handlers = {
       play();
     }
   },
+  board: () => {
+    dialog.close();
+    openBoard();
+  },
+  switchBoard: (i) => openBoard(communityTabs[i][0]),
+  refresh: () => loadPublic(),
+  fourth: () => openScene(0, 3, true),
   join,
   toFeedback: () => {
     dialog.close();

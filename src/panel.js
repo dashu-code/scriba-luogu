@@ -85,7 +85,10 @@ function see(i) {
 function log() {
   const earned = db.examples.reduce((x, y) => x + y.points, 0);
   $('other').innerHTML =
-    topbar('贡献记录', '演示分奖励首次补齐教学盲点。没有看懂也可以发言，反馈不必附带完整解法。') +
+    topbar('本机记录', '这里的练习分不参与排名；草稿保存在当前浏览器，提交到 GitHub 后维护者才能看到。') +
+    '<section class="paper loglink">想看公开评审、贡献分和版本变动？' +
+    button('board', '查看共建榜', 'medal', 'link') +
+    '</section>' +
     `<div class="totals">${[
       ['我的演示分', earned],
       ['已覆盖的误解', `${earned / 3} / 3`],
@@ -123,9 +126,9 @@ function help() {
   modal(
     '使用说明',
     `<div class="helptext"><p>本页针对 P1115 重新设计。顶部是按洛谷题意改写的任务与原题样例；「四数热身」保留旧稿的小例子。初次打开定位到最容易误解的第 4 步。用左右键切换、空格播放，或点「从头演示」。</p>
- <h3>哪些内容由 AI 完成？</h3><p>精讲由 AI 辅助编写，DeepSeek Flash 事先审阅旧稿并参与制作练习。评审意见经过编辑和数学核对。网页不会实时调用模型，用户反馈默认只保存在本机。可在贡献记录中分享。</p>
+ <h3>哪些内容由 AI 完成？</h3><p>精讲由 AI 辅助编写，DeepSeek Flash 事先审阅旧稿并参与制作练习。评审意见经过编辑和数学核对。本机草稿不会提交给 AI。使用网页链接公开发帖后，GitHub Actions 会在独立运行器上用 Qwen3 4B 初审，建议来自预写的教学提示。共建榜按需读取公开 GitHub 数据。</p>
  <h3>怎样判断反例有效？</h3><p>针对选定的误解，分别用错误策略、动态规划和非空段枚举计算。两种正确算法一致且与错误方法不同，才算这组数能说明问题。能区分一个误解并不代表覆盖整道题。</p>
- <h3>如何记分？</h3><p>在旧稿副本上练习，同一种误解只给首次有效反例加 3 分。主观意见留待复核，不按字数、例子长度或投诉次数加减分。</p></div><div class="actions">${button('close', '知道了', '', 'btn primary')}${button('reset', '重置本机练习', 'reset')}</div>`,
+ <h3>如何记分？</h3><p>本机练习中，同一种误解只给首次有效反例加 3 分，不计入共建榜。公开提交的学习卡点、有效反例、教学补丁经维护者收录后，分别记 2、3、5 分。对初审有异议，请在原帖留言申请复核。</p></div><div class="actions">${button('close', '知道了', '', 'btn primary')}${button('reset', '重置本机练习', 'reset')}</div>`,
   );
 }
 function reset() {
@@ -158,6 +161,13 @@ const handlers = {
       play();
     }
   },
+  board: () => {
+    dialog.close();
+    openBoard();
+  },
+  switchBoard: (i) => openBoard(communityTabs[i][0]),
+  refresh: () => loadPublic(),
+  fourth: () => openScene(0, 3, true),
   join,
   toFeedback: () => {
     dialog.close();

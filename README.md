@@ -2,7 +2,7 @@
 
 **能算出答案，和能把一道题讲明白，是两件事。**
 
-[打开互动精讲](https://dashu-code.github.io/scriba-luogu/) · [直接回放第 4 步](https://dashu-code.github.io/scriba-luogu/#a=2,-4,3,-1,2,-4,3&step=4) · [提出问题或建议](https://github.com/dashu-code/scriba-luogu/issues/new/choose) · [参与贡献](CONTRIBUTING.md)
+[打开互动精讲](https://dashu-code.github.io/scriba-luogu/) · [直接回放第 4 步](https://dashu-code.github.io/scriba-luogu/#a=2,-4,3,-1,2,-4,3&step=4) · [提出问题或建议](https://github.com/dashu-code/scriba-luogu/issues/new/choose) · [共建榜](https://dashu-code.github.io/scriba-luogu/#community) · [实际评审示例](https://github.com/dashu-code/scriba-luogu/issues/2) · [参与贡献](CONTRIBUTING.md)
 
 首个开放案例是 **P1115 最大子段和**。不用安装软件，手机和电脑都能看。也可以下载仓库后直接打开 `docs/index.html`，断网照样能推演。
 
@@ -27,9 +27,17 @@
 
 反馈默认只在当前浏览器保存。你可以复制给朋友，也可以在预览后选择前往 GitHub，检查内容并提交公开 Issue。**只保存草稿，维护者收不到。** 请别在公开内容、链接或截图里放个人资料。
 
+### 发帖之后会怎样？
+
+1. **公开提问**：在动画里点「这一步没看懂」→「保存并预览」→「去 GitHub 提交」。学习和查看榜单不用登录；公开贡献使用实际发帖的 GitHub 账号，无需在 Scriba 注册。
+2. **教学初审**：按网页生成的标题和正文新建 P1115 Issue 后，GitHub Actions 在独立运行器上用 Qwen3 4B 分类并给出采纳建议，匹配预先编写的教学提示。程序用动态规划和非空段枚举核对回放及反例。模型不可用或数据不一致时转人工复核。不同意结论，可以直接在原帖留言。
+3. **修改并收录**：AI 不会自动改课、合并或扣分。维护者审核并将修改合入正式版本后，机器人在原帖留下版本链接。学习卡点 +2、有效新反例 +3、教学补丁 +5。维护者本人不参榜，本机练习分不计入公开贡献。
+
+打开[共建榜](https://dashu-code.github.io/scriba-luogu/#community)，可看公开评审、贡献榜和版本对照。比如[第 4 步的修改](https://github.com/dashu-code/scriba-luogu/issues/2)把两条色带分别取了哪几项讲清楚了。榜单按需读取 GitHub 公开接口，网络受限或接口限流时可以稍后刷新，或直接看原帖。
+
 ### 范围与验证
 
-这是单题教学原型，不是完整题库。内容由 AI 辅助编写，DeepSeek Flash 参与旧稿预审和自测编写；页面在本机用线性动态规划和穷举相互核对，不实时调用模型。演示分不是多人排行榜，不会自动修改公开版本。维护者通过 Issue 和 Pull Request 审阅修改。
+目前公开的是 P1115 单题精讲，并非完整题库。离线推演、练习和草稿不调用模型。内容由 AI 辅助编写，DeepSeek Flash 参与了教学评审判据、提示和校验脚本的制作。完整测试方式见[贡献指南](CONTRIBUTING.md)。
 
 ```sh
 node build.cjs         # 从 src 生成单文件页面

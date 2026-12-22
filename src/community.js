@@ -5,6 +5,10 @@ function replayLink(a, i) {
   return `${site}#a=${a.join(',')}&step=${i + 1}`;
 }
 function restoreLink() {
+  if (location.hash === '#community') {
+    openBoard();
+    return;
+  }
   if (!location.hash.startsWith('#a=')) return;
   const params = new URLSearchParams(location.hash.slice(1));
   try {
@@ -26,7 +30,7 @@ function join() {
  <p>不必会编程。先做一道自测，再告诉我们：哪一步让你停下来想了很久？</p>
  <h3>说说没看懂的地方</h3><p>在推演页点击「这一步没看懂」。我们会带上数列、步骤和回放链接。可以复制给朋友，或到 GitHub 公开提问。</p>
  <h3>贡献一个更好的例子</h3><p>在「教学评审」选一个误解，输入一组数验证。点击「分享例子」就能带上对照结果，不用自己整理。</p>
- <h3>想直接改讲解或代码？</h3><p><a target="_blank" rel="noopener noreferrer" href="${repo}/blob/main/CONTRIBUTING.md">阅读贡献指南 ↗</a>　<a target="_blank" rel="noopener noreferrer" href="${repo}/issues">查看公开反馈 ↗</a></p></div>
+ <h3>公开反馈会怎样处理？</h3><p>用 GitHub 账号发帖后，Qwen3 会做教学初审。改进被正式收录后再记公开分。<button type="button" class="link" data-act="board">查看共建榜 →</button></p><h3>想直接改讲解或代码？</h3><p><a target="_blank" rel="noopener noreferrer" href="${repo}/blob/main/CONTRIBUTING.md">阅读贡献指南 ↗</a>　<a target="_blank" rel="noopener noreferrer" href="${repo}/issues">查看公开反馈 ↗</a></p></div>
  <div class="actions">${button('toFeedback', '提学习反馈', 'pen', 'btn primary')}${button('toAudit', '试着补个例子', 'layers')}</div>`,
   );
 }
@@ -56,7 +60,7 @@ function previewDraft(title, body) {
     '分享给维护者',
     `<p>这份草稿只在你的浏览器里。<strong>没有 GitHub 账号</strong>也可以复制，发给邀请你的朋友。</p>
  <label class="field">${esc(title)}<textarea rows="8" id="draft" readonly>${esc(body)}</textarea></label>
- <div class="notice warn">${ic('info')}<span>检查是否含个人信息。前往 GitHub 会把这份内容带到新建页面，并可能留在浏览历史中。登录并确认提交后，所有人都能看到。</span></div>
+ <div class="notice warn">${ic('info')}<span>检查是否含个人信息。前往 GitHub 会把这份内容带到新建页面，并可能留在浏览历史中。登录并确认提交后内容公开，GitHub Actions 会在运行器上执行 AI 初审。</span></div>
  <div class="actions">${button('copyDraft', '复制给朋友', 'book', 'btn primary')}<a class="btn outline" id="githubDraft" target="_blank" rel="noopener noreferrer" href="${esc(issue.href)}">去 GitHub 提交 ↗</a></div>`,
   );
 }

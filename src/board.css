@@ -1,0 +1,262 @@
+.boardgrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(275px, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.boardrail {
+  display: grid;
+  gap: 16px;
+}
+.pane {
+  padding: 24px;
+}
+.pane h2 {
+  font-size: 18px;
+}
+.pane p,
+.boardcopy {
+  font-size: 14px;
+  color: #4d675f;
+  line-height: 1.85;
+  margin: 12px 0;
+}
+.pane p.fine {
+  margin: 20px 0 0;
+}
+.pane a,
+.entry a {
+  overflow-wrap: anywhere;
+}
+.boardrail .btn {
+  margin: 4px 0 15px;
+  width: 100%;
+}
+.boardrail .sharebar {
+  justify-content: space-between;
+}
+.pointlist {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+.pointlist > div,
+.paneltop,
+.rankline,
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.pointlist > div {
+  font-size: 14px;
+}
+.pointlist b,
+.rankline strong {
+  color: var(--green);
+  font: 600 18px var(--mono);
+}
+.boardstatus,
+.byline {
+  font-size: 13px;
+  color: var(--dim);
+}
+.boardstatus {
+  margin-top: 14px;
+}
+.entry,
+.rankline,
+.change {
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+  padding-top: 16px;
+}
+.entry h3 {
+  margin: 7px 0 10px;
+}
+.entry h3 a {
+  font-size: 16px;
+  color: var(--ink);
+  line-height: 1.65;
+}
+.entry h3 a:hover {
+  text-decoration: underline;
+}
+.meta {
+  justify-content: start;
+  gap: 7px 18px;
+}
+.meta a,
+.meta b {
+  font-size: 13px;
+}
+.meta b {
+  color: #5e6b68;
+}
+.rankline span {
+  flex: 1;
+  min-width: 80px;
+}
+.rankline > b {
+  width: 24px;
+  font: 600 15px var(--mono);
+  color: var(--dim);
+}
+.boardempty {
+  margin: 22px 0 0;
+  border-top: 1px solid var(--line);
+  padding: 38px 0;
+  text-align: center;
+  color: var(--dim);
+}
+.boardempty > svg {
+  width: 45px;
+  height: 45px;
+  color: #29926f;
+  margin-bottom: 10px;
+}
+.boardempty h3 {
+  font-size: 18px;
+}
+.revision {
+  margin-top: 16px;
+  padding: 16px 18px;
+  border-radius: 10px;
+  background: #f5f7f6;
+}
+.revision.new {
+  background: #edf8f1;
+  color: var(--green);
+}
+.revision p {
+  margin: 7px 0 0;
+}
+.change .row {
+  flex-wrap: wrap;
+}
+.boardgrid .link {
+  font-size: 14px;
+}
+.boardgrid a {
+  font-size: 14px;
+}
+.boardgrid .actions {
+  margin-top: 20px;
+}
+.loglink {
+  margin-bottom: 16px;
+  padding: 13px var(--pad);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+.mastin {
+  gap: 28px;
+}
+nav {
+  gap: 20px;
+}
+@media (max-width: 1010px) {
+  .mastin {
+    gap: 14px;
+  }
+  nav {
+    gap: 10px;
+  }
+  nav button {
+    font-size: 13px;
+    gap: 4px;
+  }
+  .mastin .brand span {
+    display: none;
+  }
+  .boardgrid .pane {
+    padding: 18px;
+  }
+}
+@media (max-width: 850px) {
+  .boardgrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mastin nav button svg {
+    display: none;
+  }
+  .boardrail {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .mastin .righttools {
+    margin-left: auto;
+  }
+  nav {
+    gap: 12px;
+  }
+}
+@media (max-width: 680px) {
+  .mastin {
+    gap: 0;
+  }
+  .mastin .brand span {
+    display: block;
+  }
+  .mastin nav {
+    gap: 4px;
+    justify-content: space-between;
+  }
+  .mastin nav button {
+    font-size: 13px;
+  }
+  .boardrail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pane .paneltop {
+    gap: 8px;
+  }
+  .boardgrid .pane {
+    padding: 16px;
+  }
+  .boardgrid .pick {
+    font-size: 13px;
+    padding: 6px 8px;
+  }
+  .boardgrid .actions {
+    align-items: stretch;
+  }
+  .boardgrid .actions .btn {
+    font-size: 13px;
+  }
+  .boardgrid .link {
+    font-size: 13px;
+  }
+  .entry h3 a {
+    font-size: 15px;
+  }
+}
+@media (max-width: 380px) {
+  .mastin nav button {
+    font-size: 12px;
+  }
+  .boardgrid .pane {
+    padding: 13px;
+  }
+  .boardgrid .pick {
+    font-size: 12px;
+    padding: 6px;
+  }
+  .paneltop .link {
+    font-size: 12px;
+  }
+  .rankline {
+    gap: 7px;
+  }
+  .boardgrid .actions {
+    flex-direction: column;
+  }
+  .mastin nav {
+    gap: 2px;
+  }
+}

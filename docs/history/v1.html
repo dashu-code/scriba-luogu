@@ -1,0 +1,3618 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Scriba · 最大子段和 | 读懂 P1115</title><style>:root {
+  --ink: #192f2d;
+  --dim: #607370;
+  --green: #09694f;
+  --deep: #065940;
+  --pale: #eaf6ef;
+  --edge: #dae4df;
+  --line: #e7ece9;
+  --mono: 'Cascadia Mono', Consolas, monospace;
+  --pad: 24px;
+  font-family: 'Segoe UI', 'Microsoft YaHei UI', 'PingFang SC', system-ui, sans-serif;
+  color: var(--ink);
+  background: #f5f7f5;
+  font-size: 15px;
+  line-height: 1.65;
+  font-synthesis: none;
+}
+* {
+  box-sizing: border-box;
+}
+body,
+p,
+h1,
+h2,
+h3,
+blockquote {
+  margin: 0;
+}
+button,
+select,
+input,
+textarea {
+  color: inherit;
+  font: inherit;
+}
+button,
+select,
+summary,
+input[type='range'],
+input[type='checkbox'] {
+  cursor: pointer;
+}
+button {
+  border: 0;
+  padding: 0;
+  background: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-weight: 550;
+  transition:
+    background 0.16s,
+    color 0.16s,
+    transform 0.16s;
+  white-space: nowrap;
+}
+button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+button:disabled,
+input:disabled {
+  opacity: 0.32;
+  cursor: default;
+}
+button:focus-visible,
+summary:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid #56ab93;
+  outline-offset: 3px;
+}
+svg {
+  width: 1.25em;
+  height: 1.25em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+  vertical-align: middle;
+}
+i,
+em {
+  font-style: normal;
+}
+h1,
+h2,
+h3,
+b,
+strong {
+  font-weight: 650;
+}
+small,
+.fine {
+  font-size: 13px;
+  color: var(--dim);
+}
+[hidden] {
+  display: none !important;
+}
+::selection {
+  background: #bcead6;
+  color: #0b4738;
+}
+.wrap {
+  width: min(1140px, 93%);
+  margin: 0 auto;
+}
+.mast {
+  background: white;
+  border-bottom: 1px solid var(--edge);
+}
+.mastin,
+.brand,
+nav,
+.righttools,
+.intro,
+.heading,
+.choosers,
+.row,
+h2,
+.level,
+.stats,
+.controls,
+.subrow,
+.actions,
+.account,
+.record,
+.recactions,
+.delta,
+.modalfoot,
+.checkfield,
+.judgment strong {
+  display: flex;
+  align-items: center;
+}
+.mastin {
+  height: 70px;
+  gap: 55px;
+}
+.brand {
+  gap: 10px;
+  color: #113e34;
+  font-size: 23px;
+  font-weight: 720;
+  letter-spacing: -0.8px;
+}
+.brand i {
+  width: 35px;
+  height: 35px;
+  border-radius: 10px;
+  background: var(--green);
+  color: white;
+  font: italic bold 25px/35px Georgia;
+  text-align: center;
+  box-shadow: inset 0 -2px 0 #0001;
+}
+.brand span {
+  margin-left: 5px;
+  border-left: 1px solid var(--edge);
+  padding-left: 15px;
+  font-size: 15px;
+  font-weight: 550;
+  color: #51665f;
+  letter-spacing: 0.04em;
+}
+nav {
+  gap: 34px;
+  height: 100%;
+  font-size: 14px;
+}
+nav button {
+  position: relative;
+  height: 100%;
+  color: #526861;
+}
+nav button:hover,
+nav button[aria-current='page'] {
+  color: var(--green);
+}
+nav button[aria-current='page']:after {
+  content: '';
+  height: 3px;
+  background: var(--green);
+  position: absolute;
+  inset: auto 0 -1px;
+  border-radius: 3px 3px 0 0;
+}
+#count:empty {
+  display: none;
+}
+#count {
+  font: 600 12px/19px var(--mono);
+  padding: 0 6px;
+  background: var(--pale);
+  border-radius: 5px;
+  color: var(--green);
+}
+.righttools {
+  margin-left: auto;
+  gap: 17px;
+}
+#mode {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--dim);
+}
+#mode:before,
+.level i {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  background: #51a586;
+  border-radius: 50%;
+}
+.iconbtn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: #405b55;
+  flex: none;
+}
+.iconbtn svg {
+  width: 20px;
+  height: 20px;
+}
+.iconbtn:hover:not(:disabled) {
+  color: var(--deep);
+  background: var(--pale);
+}
+.intro,
+.row,
+.subrow,
+.record {
+  justify-content: space-between;
+  gap: 12px;
+}
+.intro {
+  padding: 31px 0 25px;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+.heading {
+  gap: 12px;
+  flex-wrap: wrap;
+}
+h1 {
+  font-size: 29px;
+  line-height: 1.35;
+  letter-spacing: 0.015em;
+}
+h1 span {
+  font: 600 0.91em var(--mono);
+  letter-spacing: -0.035em;
+  margin-right: 5px;
+  color: var(--green);
+}
+.level,
+.topic,
+.badge {
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 24px;
+  padding: 0 9px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+.level {
+  background: #fff0dd;
+  color: #9f4b00;
+  gap: 6px;
+}
+.level i {
+  background: #ea830e;
+}
+.topic,
+.draft {
+  background: #edf1f0;
+  color: #516962;
+}
+.intro p {
+  font-size: 15px;
+  color: #4a625c;
+  margin-top: 8px;
+}
+.choosers {
+  gap: 10px;
+}
+.selectwrap,
+.ver {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.selectwrap select,
+.ver select {
+  appearance: none;
+  width: 100%;
+  height: 42px;
+  background: white;
+  padding: 0 37px;
+  border: 1px solid #cedcd5;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 530;
+}
+.selectwrap svg,
+.ver svg {
+  position: absolute;
+  left: 12px;
+  color: #45685c;
+  pointer-events: none;
+}
+.selectwrap svg:last-child,
+.ver svg {
+  right: 12px;
+  left: auto;
+  width: 15px;
+}
+.ver select {
+  background: #eef7f2;
+  padding: 0 27px 0 10px;
+  height: 28px;
+  border: 0;
+  color: var(--green);
+  font-size: 13px;
+}
+.ver svg {
+  right: 7px;
+}
+.btn {
+  border: 1px solid transparent;
+  font-size: 14px;
+  min-height: 42px;
+  border-radius: 9px;
+  padding: 9px 16px;
+  line-height: 1.45;
+}
+.outline {
+  color: var(--green);
+  background: #fff;
+  border-color: #b8d0c6;
+}
+.outline:hover,
+.selectwrap select:hover,
+.ver select:hover {
+  background: #f5fbf8;
+  border-color: #7aab98;
+}
+.primary,
+.play {
+  background: var(--green);
+  color: white;
+}
+.primary:hover,
+.play:hover:not(:disabled) {
+  background: #00563e;
+}
+.link {
+  font-size: 13px;
+  color: var(--green);
+  gap: 3px;
+}
+.link:hover {
+  text-decoration: underline;
+}
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.61fr) minmax(360px, 1fr);
+  align-items: start;
+  gap: 21px;
+}
+.lessoncol,
+aside {
+  display: grid;
+  gap: 19px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.paper {
+  border: 1px solid var(--edge);
+  background: white;
+  border-radius: 16px;
+  box-shadow:
+    0 3px 9px #143f3003,
+    0 1px 2px #143f3003;
+  overflow: hidden;
+}
+.pad {
+  padding: 18px var(--pad) 16px;
+}
+.row h2,
+dialog h2 {
+  font-size: 17px;
+  gap: 9px;
+  line-height: 1.6;
+}
+h2 svg {
+  color: var(--green);
+  width: 20px;
+  height: 20px;
+}
+.stats {
+  gap: 18px;
+  color: var(--dim);
+  font-size: 13px;
+}
+.stats span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.stats span + span {
+  border-left: 1px solid var(--edge);
+  padding-left: 18px;
+}
+.stats b {
+  font: 600 20px/1 var(--mono);
+  color: var(--green);
+}
+.stage {
+  margin: 0 16px;
+  border: 1px solid #e2ebe6;
+  border-radius: 11px;
+  background:
+    radial-gradient(#dfe9e3 0.83px, transparent 0.92px) 0 0/15px 15px,
+    #f7faf8;
+  padding: 22px 15px 21px;
+}
+.array {
+  position: relative;
+  min-width: 128px;
+  width: min(100%, calc(var(--n) * 88px));
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  margin: auto;
+  padding-bottom: 48px;
+  --gap: 5px;
+}
+.cell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 7px;
+  min-width: 0;
+  margin: 0 var(--gap);
+  text-align: center;
+}
+.cell small {
+  font: 14px var(--mono);
+  color: var(--dim);
+}
+.cell b {
+  display: grid;
+  place-items: center;
+  height: 65px;
+  color: #425852;
+  background: #fff;
+  border: 1.5px solid #ccdcd4;
+  border-radius: 11px;
+  font: 600 clamp(21px, 2.4vw, 28px) var(--mono);
+  transition:
+    background 0.15s,
+    transform 0.15s;
+  box-shadow: 0 2px 1px #132e2607;
+}
+.used b {
+  background: #dff4e8;
+  color: #056a50;
+  border-color: #88c4ab;
+}
+.current b {
+  background: var(--green);
+  border-color: var(--green);
+  color: white;
+  box-shadow: 0 5px 12px #0a775021;
+  animation: arrive 0.28s ease-out;
+}
+.current small {
+  color: var(--green);
+  font-weight: bold;
+}
+.cell:hover b {
+  border-color: #359477;
+  transform: translateY(-2px);
+}
+.dense {
+  --gap: 3px;
+}
+.dense b {
+  font-size: clamp(17px, 2vw, 23px);
+}
+@keyframes arrive {
+  0% {
+    transform: translateY(4px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+.bracket {
+  grid-row: 2;
+  margin: 9px var(--gap) 0;
+  border: solid #469578;
+  border-width: 0 1.5px 1.5px;
+  border-radius: 0 0 5px 5px;
+  height: 8px;
+}
+.pointer {
+  position: absolute;
+  height: 6px;
+  background: #469578;
+  width: 1.5px;
+  bottom: 42px;
+}
+.spanlabel {
+  position: absolute;
+  bottom: 14px;
+  transform: translateX(-50%);
+  color: var(--green);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.options {
+  display: flex;
+  gap: 11px;
+  align-items: center;
+  justify-content: center;
+}
+.options em {
+  color: #526b63;
+  font-size: 17px;
+  font-weight: 650;
+}
+.option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  padding: 10px 15px;
+  border: 1px solid #dce6e0;
+  background: #ffffffdc;
+  border-radius: 9px;
+  min-height: 48px;
+}
+.option span {
+  font-size: 13px;
+  color: #556963;
+}
+.option strong {
+  font: 600 17px var(--mono);
+  white-space: nowrap;
+}
+.choice {
+  color: var(--deep);
+  border-color: #abd8c3;
+  background: #e8f7ef;
+}
+.choice span {
+  color: #22664f;
+  font-weight: 600;
+}
+.choice i {
+  display: grid;
+  place-items: center;
+  background: #13845c;
+  color: white;
+  border-radius: 50%;
+  width: 17px;
+  height: 17px;
+}
+.choice svg {
+  width: 13px;
+  height: 13px;
+  stroke-width: 3;
+}
+.controls {
+  height: 74px;
+  padding: 0 var(--pad);
+  gap: 12px;
+}
+.play {
+  border-radius: 50%;
+  width: 38px;
+  height: 38px;
+  flex: none;
+}
+.play svg {
+  width: 18px;
+  height: 18px;
+}
+#scrub {
+  --fill: 0%;
+  flex: 1;
+  min-width: 26px;
+  width: 0;
+  height: 24px;
+  appearance: none;
+  background: transparent;
+  margin: 0 4px;
+}
+#scrub::-webkit-slider-runnable-track {
+  height: 5px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--green) var(--fill), #dbe6df var(--fill));
+}
+#scrub::-webkit-slider-thumb {
+  appearance: none;
+  background: white;
+  border: 3px solid var(--green);
+  width: 15px;
+  height: 15px;
+  margin-top: -5px;
+  border-radius: 50%;
+}
+#scrub::-moz-range-track {
+  height: 5px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--green) var(--fill), #dbe6df var(--fill));
+}
+#scrub::-moz-range-thumb {
+  background: white;
+  border: 3px solid var(--green);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+#pos {
+  font: 14px var(--mono);
+  color: var(--dim);
+  white-space: nowrap;
+}
+#pos b {
+  color: var(--ink);
+}
+.speed {
+  font: 600 13px var(--mono);
+  width: 44px;
+  border-radius: 7px;
+  padding: 6px;
+  background: #f1f5f2;
+}
+.codehint {
+  font-size: 13px;
+  color: var(--dim);
+}
+.codecard .pad {
+  padding-bottom: 11px;
+}
+#code {
+  padding-bottom: 12px;
+}
+.line {
+  display: flex;
+  align-items: center;
+  padding: 0 var(--pad);
+  font: 14.5px/1.78 var(--mono);
+  border-left: 3px solid transparent;
+}
+.line span {
+  font: 13px var(--mono);
+  color: #84928e;
+  width: 30px;
+  flex: none;
+  user-select: none;
+}
+.line code {
+  font: inherit;
+  white-space: pre;
+  color: #283d37;
+}
+.line i {
+  color: #7850aa;
+}
+.line b {
+  font-weight: 500;
+  color: #006c80;
+}
+.line em {
+  margin-left: auto;
+  color: var(--green);
+  font-size: 13px;
+  font-weight: 600;
+}
+.lit {
+  background: #edf8f1;
+  border-color: #189168;
+}
+.lit span {
+  color: var(--green);
+}
+#hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  color: #39574e;
+  padding: 13px var(--pad) 15px;
+  font-size: 14px;
+  border-top: 1px solid var(--line);
+}
+#hint svg {
+  color: #46826b;
+  margin-top: 3px;
+}
+.review .pad {
+  border-bottom: 1px solid var(--line);
+}
+.reviewbody {
+  padding: 20px var(--pad) 19px;
+}
+.subrow {
+  font-size: 13px;
+  color: var(--dim);
+  flex-wrap: wrap;
+}
+.subrow > b {
+  font-weight: 600;
+  color: var(--green);
+}
+.claim {
+  font-size: 18px;
+  font-weight: 550;
+  letter-spacing: 0.01em;
+  line-height: 1.85;
+  margin: 8px 0 16px;
+  text-wrap: pretty;
+}
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  border-radius: 9px;
+  background: #f2f6f4;
+  color: #466257;
+  font-size: 13px;
+  line-height: 1.65;
+  padding: 11px 12px;
+}
+.notice svg {
+  margin-top: 2px;
+}
+.notice.warn {
+  color: #87520d;
+  background: #fff6e6;
+}
+.notice.good {
+  color: var(--green);
+  background: var(--pale);
+}
+.divider {
+  height: 1px;
+  background: var(--line);
+  margin: 20px 0 17px;
+}
+h3 {
+  font-size: 15px;
+  color: var(--ink);
+}
+.actions {
+  margin-top: 14px;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.actions .btn {
+  flex: 1;
+  min-height: 44px;
+}
+.review .fine {
+  text-align: center;
+  margin-top: 12px;
+  font-size: 12.5px;
+}
+.contribution .pad {
+  padding-bottom: 8px;
+}
+#scores {
+  padding: 0 var(--pad) 10px;
+}
+.account {
+  gap: 11px;
+  padding: 12px 0;
+  font-size: 14px;
+}
+.account + .account {
+  border-top: 1px solid var(--line);
+}
+.account small {
+  flex: 1;
+}
+.account b {
+  font: 600 19px var(--mono);
+}
+.avatar {
+  width: 33px;
+  height: 33px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  flex: none;
+}
+.avatar svg {
+  width: 18px;
+  height: 18px;
+}
+.human,
+.fixed,
+.plus {
+  background: #e1f5ec;
+  color: #086447;
+}
+.writer {
+  background: #eeecfe;
+  color: #6656ac;
+}
+.bot {
+  background: #e4f1fc;
+  color: #2f6396;
+}
+.delta {
+  font: 600 14px var(--mono);
+  border-radius: 6px;
+  padding: 3px 7px;
+}
+.minus {
+  background: #fff1eb;
+  color: #ac4529;
+}
+.open,
+.manual {
+  background: #fff4dd;
+  color: #8b5514;
+}
+.reject {
+  background: #edf0f5;
+  color: #4a5d77;
+}
+.diff,
+.judgment {
+  background: #f5f7f5;
+  border-radius: 10px;
+  margin: 13px 0;
+  padding: 12px 15px;
+}
+.diff span {
+  font-size: 13px;
+  color: var(--dim);
+}
+.diff del {
+  color: #9f5245;
+}
+.diff b {
+  color: var(--green);
+}
+.diff div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 4px;
+}
+.note,
+.judgment p {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.note {
+  margin: 12px 0;
+  color: #53635c;
+}
+.judgment.fixed {
+  background: #eef9f2;
+}
+.judgment strong {
+  gap: 6px;
+}
+.judgment p {
+  margin-top: 5px;
+}
+.judgment p:last-child {
+  font-weight: 600;
+}
+footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 22px 0;
+  padding: 16px 0;
+  border-top: 1px solid var(--edge);
+  font-size: 12.5px;
+  color: var(--dim);
+}
+footer .link {
+  font-size: inherit;
+}
+#local:before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin: 0 7px 2px 0;
+  border-radius: 50%;
+  background: #75a08b;
+}
+.totals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.totals .account {
+  padding: 20px;
+}
+.rows {
+  padding: 0 var(--pad);
+}
+.record {
+  padding: 20px 0;
+  flex-wrap: wrap;
+}
+.record + .record {
+  border-top: 1px solid var(--line);
+}
+.recactions {
+  gap: 16px;
+}
+.record p {
+  font-weight: 600;
+  margin-top: 4px;
+}
+.recactions .btn {
+  min-height: 34px;
+  padding: 6px 12px;
+  font-size: 13px;
+}
+.empty {
+  text-align: center;
+  padding: 60px 0;
+}
+.empty > svg {
+  color: #629782;
+  width: 44px;
+  height: 44px;
+}
+.empty p {
+  margin: 18px 0;
+  color: var(--dim);
+}
+dialog {
+  width: min(94vw, 510px);
+  max-height: 90dvh;
+  border: 0;
+  padding: 0;
+  border-radius: 18px;
+  box-shadow: 0 25px 100px #0f342f29;
+  color: var(--ink);
+}
+dialog::backdrop {
+  background: #0c261f55;
+  backdrop-filter: blur(2px);
+}
+.modalhead,
+.modalfoot {
+  padding: 15px var(--pad);
+  border-bottom: 1px solid var(--line);
+  background: white;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.modalfoot {
+  justify-content: flex-end;
+  gap: 10px;
+  border-bottom: none;
+  border-top: 1px solid var(--line);
+  top: auto;
+  bottom: 0;
+}
+.modalbody {
+  padding: 20px var(--pad);
+}
+.modalbody > p,
+.helptext p,
+.evidence p {
+  color: #455a54;
+  font-size: 14px;
+}
+.helptext h3,
+.modalbody > h3 {
+  margin: 16px 0 4px;
+}
+.field {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+  font-size: 14px;
+  margin: 15px 0 8px;
+}
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  font-weight: 400;
+  background: white;
+  border: 1px solid #c7d6cf;
+  padding: 9px 10px;
+  border-radius: 8px;
+  resize: vertical;
+  min-width: 0;
+}
+.checkfield {
+  font-size: 14px;
+  gap: 6px;
+  margin: 16px 0 8px;
+}
+.checkfield input {
+  accent-color: var(--green);
+  width: 17px;
+  height: 17px;
+}
+#error {
+  color: #a1371c;
+  margin-top: 12px;
+}
+#error:empty {
+  display: none;
+}
+blockquote,
+.math {
+  padding: 10px 14px;
+  background: #f3f7f5;
+  border-left: 3px solid #77aa98;
+  margin: 12px 0;
+  font-size: 15px;
+}
+.math {
+  font: 15px var(--mono);
+  color: var(--green);
+}
+.evidence {
+  border-top: 1px solid var(--edge);
+  padding-top: 16px;
+  margin-top: 15px;
+}
+.evidence p {
+  margin-top: 10px;
+}
+.enumeration {
+  margin-top: 10px;
+  font-size: 13px;
+}
+.enumeration > div {
+  display: grid;
+  grid-template-columns: 74px 1fr 32px;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 9px;
+  border-radius: 6px;
+}
+.enumeration .max {
+  background: var(--pale);
+  color: var(--green);
+}
+.enumeration b {
+  text-align: right;
+}
+.enumeration code {
+  font: 13px var(--mono);
+  overflow-wrap: anywhere;
+}
+summary {
+  margin-top: 12px;
+  font-size: 14px;
+  color: var(--green);
+}
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: 4vh;
+  transform: translateX(-50%);
+  background: #15352e;
+  color: white;
+  border-radius: 12px;
+  padding: 12px 22px;
+  max-width: 90vw;
+  width: max-content;
+  font-size: 14px;
+  box-shadow: 0 5px 25px #1235;
+  pointer-events: none;
+}
+@media (max-width: 1050px) {
+  :root {
+    --pad: 18px;
+  }
+  .grid {
+    gap: 16px;
+  }
+  .mastin {
+    gap: 32px;
+  }
+  nav {
+    gap: 22px;
+  }
+  .intro {
+    padding: 24px 0 20px;
+    gap: 12px;
+  }
+  .intro p {
+    font-size: 14px;
+  }
+  .selectwrap select {
+    max-width: 205px;
+  }
+  .btn {
+    padding: 9px 12px;
+  }
+  .line {
+    font-size: 13.5px;
+  }
+  .line em {
+    font-size: 12px;
+  }
+  .option {
+    gap: 8px;
+    padding: 9px 11px;
+  }
+  .stage {
+    margin: 0 12px;
+    padding: 19px 10px;
+  }
+  .options {
+    gap: 8px;
+  }
+  .option strong {
+    font-size: 15px;
+  }
+  .reviewbody {
+    padding-top: 17px;
+  }
+  .controls {
+    gap: 9px;
+  }
+  .claim {
+    font-size: 17px;
+  }
+  .totals .account {
+    gap: 7px;
+    padding: 15px;
+  }
+  .dense b {
+    font-size: 16px;
+  }
+}
+@media (max-width: 850px) {
+  .wrap {
+    max-width: 685px;
+  }
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lessoncol,
+  aside {
+    display: contents;
+  }
+  .visual {
+    order: 1;
+  }
+  .review {
+    order: 2;
+    scroll-margin-top: 10px;
+  }
+  .codecard {
+    order: 3;
+  }
+  .contribution {
+    order: 4;
+  }
+  .mastin {
+    gap: 12px;
+    height: 62px;
+  }
+  .brand span {
+    display: none;
+  }
+  nav {
+    margin-left: auto;
+    gap: 18px;
+  }
+  nav button {
+    gap: 5px;
+  }
+  .righttools {
+    gap: 5px;
+  }
+  .intro {
+    padding: 20px 0 18px;
+  }
+  .intro p {
+    margin-top: 6px;
+  }
+  .choosers {
+    width: 100%;
+  }
+  .selectwrap {
+    flex: 1;
+    min-width: 0;
+  }
+  .selectwrap select {
+    max-width: none;
+  }
+  .claim {
+    margin: 6px 0 13px;
+  }
+  .totals {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .totals .account {
+    padding: 12px 18px;
+    gap: 12px;
+  }
+  .dense b {
+    font-size: 20px;
+  }
+}
+@media (max-width: 680px) {
+  .mastin {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0;
+    height: auto;
+  }
+  .brand {
+    font-size: 20px;
+    height: 52px;
+    gap: 8px;
+  }
+  .brand i {
+    font: bold italic 22px/30px Georgia;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+  }
+  .brand span {
+    display: block;
+    font-size: 13px;
+    margin-left: 2px;
+    padding-left: 10px;
+  }
+  nav {
+    grid-row: 2;
+    grid-column: 1/-1;
+    width: 100%;
+    height: 42px;
+    justify-content: space-around;
+    gap: 8px;
+    font-size: 13px;
+  }
+  nav button {
+    gap: 5px;
+  }
+  .righttools {
+    gap: 8px;
+  }
+  #mode {
+    font-size: 12px;
+  }
+  .grid {
+    gap: 13px;
+  }
+  .paper {
+    border-radius: 13px;
+  }
+  h1 {
+    font-size: 24px;
+  }
+  .heading {
+    gap: 8px;
+  }
+  .level,
+  .topic,
+  .badge {
+    font-size: 12px;
+    padding: 0 7px;
+    line-height: 22px;
+  }
+  .intro p {
+    font-size: 13.5px;
+  }
+  .line {
+    font-size: 13px;
+  }
+  .line span {
+    width: 24px;
+  }
+  footer {
+    margin: 15px 0;
+    gap: 7px;
+    font-size: 12px;
+  }
+  footer span:nth-child(2) {
+    order: 3;
+    width: 100%;
+  }
+  .diff,
+  .judgment {
+    padding: 10px;
+  }
+  .subrow {
+    gap: 5px;
+  }
+  .controls {
+    height: 64px;
+  }
+  .stats {
+    gap: 11px;
+  }
+  .stats span + span {
+    padding-left: 11px;
+  }
+  .stats b {
+    font-size: 18px;
+  }
+  .pad {
+    padding: 14px var(--pad);
+  }
+  .row h2 {
+    font-size: 16px;
+  }
+  .recactions {
+    width: 100%;
+    gap: 12px;
+  }
+  .recactions button {
+    margin-left: auto;
+  }
+  .totals .account {
+    padding: 11px 15px;
+  }
+  .codehint {
+    font-size: 12px;
+  }
+}
+@media (max-width: 500px) {
+  :root {
+    --pad: 15px;
+  }
+  .wrap {
+    width: 94%;
+  }
+  .heading {
+    gap: 7px;
+  }
+  h1 {
+    font-size: 22px;
+  }
+  h1 span {
+    margin-right: 1px;
+  }
+  .choosers {
+    gap: 7px;
+  }
+  .btn,
+  .selectwrap select {
+    font-size: 13px;
+    min-height: 39px;
+    height: auto;
+  }
+  .selectwrap select {
+    padding: 0 28px;
+  }
+  .selectwrap svg {
+    left: 8px;
+    width: 15px;
+  }
+  .selectwrap svg:last-child {
+    left: auto;
+    right: 7px;
+  }
+  .btn {
+    gap: 6px;
+    padding: 8px 10px;
+  }
+  .stage {
+    margin: 0 10px;
+    padding: 14px 8px;
+  }
+  .array {
+    --gap: 3px;
+    width: min(100%, calc(var(--n) * 64px));
+    padding-bottom: 42px;
+  }
+  .cell b {
+    height: 51px;
+    border-radius: 8px;
+    font-size: 22px;
+  }
+  .cell small {
+    font-size: 12px;
+  }
+  .cell {
+    gap: 5px;
+  }
+  .bracket {
+    height: 6px;
+    margin-top: 7px;
+  }
+  .spanlabel {
+    font-size: 12px;
+    bottom: 10px;
+  }
+  .pointer {
+    bottom: 36px;
+  }
+  .dense {
+    --gap: 2px;
+  }
+  .dense b {
+    font-size: clamp(13px, 3.7vw, 18px);
+    height: 43px;
+  }
+  .option {
+    min-height: 42px;
+    padding: 7px;
+    gap: 5px;
+  }
+  .option strong {
+    font-size: 13px;
+    white-space: normal;
+  }
+  .option span {
+    white-space: nowrap;
+    font-size: 12px;
+  }
+  .choice i {
+    width: 14px;
+    height: 14px;
+    flex: none;
+  }
+  .options {
+    gap: 5px;
+  }
+  .options em {
+    font-size: 13px;
+  }
+  .controls {
+    padding: 0 12px;
+    gap: 6px;
+  }
+  .play {
+    width: 33px;
+    height: 33px;
+  }
+  .controls .iconbtn {
+    width: 26px;
+  }
+  .speed {
+    width: 33px;
+    padding: 5px 0;
+    font-size: 12px;
+  }
+  #pos {
+    font-size: 13px;
+  }
+  .line {
+    padding: 0 10px;
+    font-size: 12px;
+    line-height: 1.95;
+  }
+  .line span {
+    font-size: 11px;
+    width: 21px;
+  }
+  .line em {
+    font-size: 11px;
+  }
+  .claim {
+    font-size: 16px;
+  }
+  .reviewbody {
+    padding-top: 14px;
+    padding-bottom: 14px;
+  }
+  .review .fine {
+    font-size: 12px;
+  }
+  .divider {
+    margin: 14px 0;
+  }
+  .actions {
+    margin-top: 12px;
+  }
+  .actions .btn {
+    min-height: 40px;
+  }
+  .account {
+    padding: 10px 0;
+  }
+  .account small {
+    font-size: 12px;
+  }
+  .account b {
+    font-size: 17px;
+  }
+  .account .avatar {
+    width: 30px;
+    height: 30px;
+  }
+  #hint {
+    font-size: 13px;
+  }
+  .stats {
+    font-size: 12px;
+  }
+  .stats span {
+    gap: 5px;
+  }
+  .record {
+    padding: 15px 0;
+  }
+  .intro {
+    padding: 16px 0;
+  }
+  .notice {
+    font-size: 12.5px;
+    padding: 9px 10px;
+  }
+  .modalbody {
+    padding: 15px;
+  }
+  .modalhead,
+  .modalfoot {
+    padding: 12px 15px;
+  }
+}
+@media (max-width: 380px) {
+  :root {
+    --pad: 12px;
+  }
+  nav button svg {
+    display: none;
+  }
+  .brand span {
+    font-size: 12px;
+    padding-left: 7px;
+  }
+  .topic,
+  .level {
+    font-size: 11px;
+    padding: 0 5px;
+  }
+  h1 {
+    font-size: 20px;
+  }
+  .line em {
+    display: none;
+  }
+  .line {
+    font-size: 11.5px;
+  }
+  .options {
+    gap: 3px;
+  }
+  .option {
+    padding: 6px 5px;
+  }
+  .option strong {
+    font-size: 12px;
+  }
+  .choice i {
+    display: none;
+  }
+  .stats {
+    gap: 6px;
+  }
+  .stats span + span {
+    padding-left: 6px;
+  }
+  .stats b {
+    font-size: 16px;
+  }
+  .btn,
+  .selectwrap select {
+    font-size: 12.5px;
+  }
+  .btn {
+    padding: 8px;
+  }
+  .selectwrap select {
+    padding-left: 8px;
+    padding-right: 20px;
+  }
+  .selectwrap svg:first-child {
+    display: none;
+  }
+  .account {
+    gap: 7px;
+  }
+  .dense b {
+    font-size: 12px;
+  }
+  .actions {
+    gap: 6px;
+  }
+  .codehint {
+    font-size: 11px;
+  }
+  .review .fine {
+    font-size: 11px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *:before,
+  *:after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.judgment .judgesource {
+  font-size: 12.5px;
+  font-weight: 600;
+  margin-top: 10px;
+}
+.diff div {
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 14px;
+}
+.diff b {
+  font-weight: 600;
+}
+.diff div span {
+  padding: 0 3px;
+}
+.judgment p:not(:last-child) {
+  line-height: 1.7;
+}
+
+.mastin {
+  gap: 42px;
+}
+nav {
+  gap: 28px;
+}
+a {
+  color: var(--green);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 550;
+}
+a:hover {
+  text-decoration: underline;
+}
+.intro {
+  padding: 25px 0 18px;
+}
+.task {
+  display: grid;
+  grid-template-columns: 1.65fr 1fr;
+  gap: 22px;
+  padding: 20px var(--pad);
+  align-items: center;
+}
+.task h2 {
+  display: block;
+  font-size: 17px;
+  margin-bottom: 12px;
+}
+.task h2 span {
+  color: var(--green);
+  padding: 0 0.1em;
+  border-bottom: 2px solid #85c5a4;
+}
+.task p {
+  font-size: 14px;
+  color: #465c57;
+  margin-top: 4px;
+}
+.task p > b:first-child {
+  margin-right: 16px;
+  color: var(--ink);
+}
+.task small {
+  display: inline-block;
+}
+.task sub {
+  line-height: 0;
+}
+.official {
+  border-left: 1px solid var(--edge);
+  padding-left: 25px;
+}
+.iomatrix {
+  border-radius: 8px;
+  background: #f3f7f5;
+  display: grid;
+  grid-template-columns: 1fr 28%;
+  padding: 9px 15px;
+  gap: 10px;
+}
+.iomatrix > div + div {
+  padding-left: 20px;
+  border-left: 1px solid var(--edge);
+}
+.iomatrix pre {
+  font: 600 15px/1.5 var(--mono);
+  margin: 1px 0;
+  color: var(--green);
+}
+.official p {
+  font-size: 13px;
+  margin-top: 9px;
+}
+.official p b {
+  color: var(--green);
+  white-space: nowrap;
+}
+.bar,
+.seg,
+.whyfoot,
+.comparison,
+.versus,
+.legends,
+.legends span,
+.qvalues,
+.answers,
+.rulelabel,
+#lab,
+.contrastwhy,
+.patched {
+  display: flex;
+  align-items: center;
+}
+.bar {
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 20px 0 15px;
+}
+.seg {
+  flex-wrap: wrap;
+  gap: 7px;
+  scroll-margin: 16px;
+}
+.pick {
+  border-radius: 8px;
+  font-size: 14px;
+  border: 1px solid var(--edge);
+  padding: 7px 15px;
+  color: #455b55;
+  background: white;
+}
+.pick:hover {
+  border-color: #98b4a8;
+}
+.pick[aria-pressed='true'] {
+  background: var(--green);
+  color: white;
+  border-color: var(--green);
+}
+.grid {
+  grid-template-columns: minmax(0, 1.48fr) minmax(385px, 1fr);
+  gap: 18px;
+}
+.track {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  width: min(100%, calc(var(--n) * 85px));
+  margin: auto;
+  row-gap: 9px;
+  --gap: 4px;
+}
+.cell b {
+  height: 57px;
+  font-size: 23px;
+}
+.cell {
+  gap: 5px;
+}
+.stage {
+  padding: 17px 14px 13px;
+}
+.band {
+  height: 9px;
+  margin: 0 var(--gap);
+  border-radius: 3px;
+  background: #4b9b79;
+  position: relative;
+  animation: arrive 0.2s ease-out;
+}
+.band span {
+  position: absolute;
+  clip-path: inset(50%);
+}
+.band.end {
+  grid-row: 2;
+  margin-top: 4px;
+}
+.band.best {
+  grid-row: 3;
+  background: #db9136;
+}
+.legends {
+  justify-content: space-evenly;
+  gap: 12px;
+  margin: 16px 0 2px;
+  font-size: 13px;
+  color: #405951;
+}
+.legends span {
+  gap: 7px;
+}
+.legends b {
+  font: 600 18px var(--mono);
+  color: var(--green);
+}
+.legends span + span b {
+  color: #a16111;
+}
+.legends i {
+  width: 16px;
+  height: 8px;
+  border-radius: 2px;
+  background: #4b9b79;
+}
+.legends span + span i {
+  background: #db9136;
+}
+.controls {
+  height: 64px;
+}
+.line {
+  font-size: 14px;
+}
+.line em {
+  white-space: nowrap;
+}
+.source {
+  font: 14px/1.65 var(--mono);
+  overflow: auto;
+  counter-reset: ln;
+  padding: 7px 0;
+  background: #f8f9f8;
+}
+.source span {
+  display: block;
+  min-width: max-content;
+  padding: 0 12px;
+}
+.source span:before {
+  counter-increment: ln;
+  content: counter(ln);
+  display: inline-block;
+  width: 24px;
+  color: #81928b;
+}
+.source .lit {
+  color: #064e3b;
+  background: #dff4e8;
+}
+#why,
+.wrong,
+.more,
+.logbox,
+.auditbox,
+.quizbox,
+.assessment {
+  padding: 20px var(--pad);
+}
+#why h2 {
+  margin: 9px 0 6px;
+  font-size: 21px;
+  line-height: 1.5;
+}
+#why p,
+.wrong p,
+.more p,
+.assessment p,
+.logbox p,
+.lab p,
+.quizbox p {
+  font-size: 14px;
+  color: #425a53;
+  line-height: 1.85;
+}
+.whyfoot {
+  justify-content: space-between;
+  padding: 13px var(--pad);
+  border-top: 1px solid var(--line);
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.calc {
+  margin: 14px 0;
+}
+.comparison {
+  gap: 10px;
+  min-height: 39px;
+  padding: 6px 11px;
+  border-radius: 8px;
+  color: var(--dim);
+  font-size: 14px;
+}
+.comparison b {
+  margin-left: auto;
+  font: 600 16px var(--mono);
+  color: #314941;
+}
+.comparison:not(.kept) {
+  padding-right: 39px;
+}
+.comparison.kept {
+  background: #eaf7ef;
+  color: var(--green);
+}
+.kept b {
+  color: inherit;
+}
+.finalsum {
+  font-size: 14px;
+}
+.finalsum b {
+  font: 600 19px var(--mono);
+  color: #995b10;
+}
+.finalsum span {
+  color: var(--dim);
+  float: right;
+}
+.wrong h3 {
+  font-size: 16px;
+}
+.wrong p {
+  margin: 8px 0;
+}
+.wrong .btn {
+  width: 100%;
+}
+.versus {
+  justify-content: space-around;
+  text-align: center;
+  padding: 4px 0;
+  margin: 10px 0 16px;
+}
+.versus div {
+  display: grid;
+  gap: 3px;
+}
+.versus b {
+  font: 600 23px var(--mono);
+}
+.versus div:last-child b {
+  color: var(--green);
+}
+.versus > span {
+  font: 600 21px var(--mono);
+  color: var(--dim);
+}
+.more {
+  margin-top: 18px;
+}
+.more h2,
+.auditbox h2,
+.logbox h2 {
+  font-size: 17px;
+}
+.more details {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.more details:last-child {
+  padding-bottom: 0;
+  border: none;
+}
+.more summary {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 550;
+}
+.more p,
+.modalbody > p {
+  margin: 9px 0;
+}
+#argument .math {
+  font-size: 14px;
+  line-height: 1.8;
+}
+.quizbox {
+  margin: 0 auto;
+  max-width: 720px;
+  text-align: center;
+  padding: 32px;
+}
+.quizbox .seg,
+.quizbox h2,
+.answers,
+.qvalues {
+  justify-content: center;
+}
+.quizbox h2 {
+  font-size: 20px;
+  margin: 28px 0 18px;
+}
+.qvalues {
+  gap: 7px;
+}
+.qvalues b {
+  width: 66px;
+  height: 61px;
+  display: grid;
+  place-items: center;
+  background: #edf5f1;
+  border-radius: 9px;
+  font: 600 24px var(--mono);
+}
+.answers {
+  gap: 13px;
+  margin: 26px 0 18px;
+}
+.answers .btn {
+  width: 120px;
+  font: 600 19px var(--mono);
+}
+.answers .correct {
+  background: var(--green);
+  color: white;
+}
+.answers .miss {
+  background: #fff4dd;
+  color: #9b620d;
+  border-color: #e7c482;
+}
+.quizbox .notice {
+  text-align: left;
+  font-size: 15px;
+  line-height: 1.85;
+  padding: 16px;
+}
+.notice p {
+  color: inherit;
+}
+.quizbox .actions {
+  margin-top: 22px;
+}
+.rulelabel {
+  font-size: 14px;
+  margin: 16px 0;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.rulelabel select,
+#lab input {
+  padding: 8px 12px;
+  border: 1px solid #c1d6ce;
+  border-radius: 9px;
+  font-size: 14px;
+  color: var(--green);
+  background: white;
+}
+.arow {
+  display: grid;
+  grid-template-columns: minmax(0, 2.8fr) 1fr 1fr 1fr;
+  text-align: center;
+  align-items: center;
+  padding: 13px;
+  font-size: 14px;
+  border-bottom: 1px solid var(--line);
+  gap: 10px;
+}
+.arow span:first-child {
+  text-align: left;
+}
+.arow code {
+  display: block;
+  color: var(--dim);
+  margin-top: 3px;
+  font: 14px var(--mono);
+}
+.arow strong {
+  font: 600 18px var(--mono);
+}
+.arow .badge {
+  justify-self: center;
+}
+.labels {
+  color: var(--dim);
+  background: #f4f7f5;
+  border-radius: 8px;
+  padding-block: 7px;
+  font-size: 13px;
+}
+.contrastwhy,
+.patched {
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--green);
+  margin: 14px 0;
+}
+.contrastwhy svg,
+.patched svg {
+  margin-top: 4px;
+}
+.lab {
+  margin-top: 17px;
+  padding-top: 18px;
+  border-top: 1px solid var(--edge);
+}
+#lab {
+  gap: 10px;
+  max-width: 570px;
+  margin: 10px 0 5px;
+}
+#lab input {
+  font: 16px var(--mono);
+  min-width: 0;
+  flex: 1;
+  height: 42px;
+}
+#checkResult:not(:empty) {
+  margin-top: 14px;
+  color: #a15d1c;
+  font-size: 14px;
+}
+#checkResult .link,
+.noterow .link {
+  margin-top: 12px;
+}
+.reviewhead {
+  margin: 24px 0 14px;
+  flex-wrap: wrap;
+}
+.reviewhead h2 {
+  font-size: 19px;
+}
+.audits {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+.assessment {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.assessment small {
+  color: var(--green);
+  font-weight: 650;
+}
+.assessment h3 {
+  margin: 8px 0 6px;
+  font-size: 17px;
+}
+.assessment .link {
+  margin-top: auto;
+}
+.patched {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.logbox {
+  margin-bottom: 16px;
+}
+.logbox > p {
+  margin-top: 12px;
+}
+.noterow {
+  padding: 15px 0;
+  border-top: 1px solid var(--line);
+  margin-top: 12px;
+  overflow-wrap: anywhere;
+}
+.noterow > .notice {
+  margin-top: 8px;
+}
+.noterow > p {
+  white-space: pre-wrap;
+}
+.totals .account b {
+  color: var(--green);
+}
+@media (max-width: 1050px) {
+  .mastin {
+    gap: 20px;
+  }
+  nav {
+    gap: 19px;
+  }
+  .grid {
+    grid-template-columns: minmax(0, 1.3fr) minmax(335px, 1fr);
+  }
+  .task {
+    gap: 16px;
+    grid-template-columns: 1.5fr 1fr;
+  }
+  .official {
+    padding-left: 17px;
+  }
+  .line {
+    font-size: 13px;
+  }
+  .dense b {
+    font-size: 18px;
+  }
+  .pick {
+    padding: 7px 10px;
+    font-size: 13px;
+  }
+  .task h2 {
+    font-size: 16px;
+  }
+  .track {
+    --gap: 3px;
+  }
+  .audits {
+    gap: 12px;
+  }
+  #why h2 {
+    font-size: 19px;
+  }
+  .legends {
+    gap: 6px;
+  }
+  .stage {
+    padding: 15px 9px;
+  }
+}
+@media (max-width: 850px) {
+  .mastin {
+    gap: 10px;
+  }
+  nav {
+    gap: 15px;
+    font-size: 13px;
+  }
+  nav button {
+    gap: 3px;
+  }
+  .grid,
+  .audits {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .task {
+    grid-template-columns: 1fr;
+    gap: 13px;
+  }
+  .official {
+    padding: 0;
+    border: 0;
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 15px;
+    align-items: center;
+  }
+  .official p {
+    margin: 0;
+  }
+  .reasoning {
+    order: 2;
+  }
+  .wrong {
+    order: 4;
+  }
+  .bar {
+    margin: 16px 0;
+  }
+  .intro {
+    padding: 20px 0 14px;
+  }
+  .cell b {
+    font-size: 21px;
+  }
+  .line {
+    font-size: 14px;
+  }
+  .legends {
+    gap: 11px;
+  }
+  .seg {
+    gap: 6px;
+  }
+  .whyfoot {
+    padding: 12px var(--pad);
+  }
+  .task small {
+    display: block;
+  }
+  .totals .account {
+    padding: 10px var(--pad);
+  }
+}
+@media (max-width: 680px) {
+  nav {
+    gap: 5px;
+    width: 100%;
+  }
+  nav button svg {
+    display: none;
+  }
+  .mastin {
+    gap: 0;
+  }
+  .pick {
+    padding: 6px 9px;
+    font-size: 12.5px;
+  }
+  .bar {
+    gap: 9px;
+  }
+  .intro a {
+    font-size: 12px;
+  }
+  .intro {
+    gap: 8px;
+  }
+  .task {
+    padding: 15px;
+  }
+  .official {
+    display: block;
+  }
+  .official p {
+    margin-top: 6px;
+  }
+  .task h2 {
+    font-size: 15px;
+    margin-bottom: 9px;
+  }
+  .task p {
+    font-size: 13px;
+  }
+  .task p > b:first-child {
+    margin-right: 10px;
+  }
+  .iomatrix pre {
+    font-size: 14px;
+  }
+  .line {
+    font-size: 13px;
+  }
+  .audits {
+    gap: 12px;
+  }
+  .reviewhead {
+    gap: 5px;
+  }
+  .arow {
+    grid-template-columns: minmax(0, 2fr) 54px 54px 64px;
+    padding: 10px 0;
+    gap: 5px;
+    font-size: 12px;
+  }
+  .arow strong {
+    font-size: 16px;
+  }
+  .arow code {
+    font-size: 12px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+  .arow .badge {
+    font-size: 11px;
+    padding: 0 6px;
+  }
+  .rulelabel {
+    gap: 6px;
+  }
+  .labels {
+    border-radius: 0;
+  }
+  .legends {
+    justify-content: space-evenly;
+  }
+  .cell b {
+    height: 46px;
+    font-size: 18px;
+  }
+  .comparison b {
+    font-size: 14px;
+  }
+  .comparison {
+    font-size: 13px;
+  }
+  .row h2 {
+    font-size: 15px;
+  }
+  .source {
+    font-size: 12.5px;
+  }
+  .quizbox {
+    padding: 18px var(--pad);
+  }
+  .more,
+  .logbox,
+  .auditbox,
+  .assessment,
+  .wrong,
+  #why {
+    padding: 16px var(--pad);
+  }
+  .more summary {
+    font-size: 14px;
+  }
+  .more {
+    margin-top: 13px;
+  }
+}
+@media (max-width: 500px) {
+  .seg {
+    gap: 5px;
+  }
+  .pick {
+    padding: 5px 8px;
+  }
+  .track {
+    --gap: 2px;
+    row-gap: 7px;
+  }
+  .cell b {
+    height: 44px;
+  }
+  .dense b {
+    font-size: clamp(12px, 3.8vw, 17px);
+  }
+  .legends {
+    font-size: 12px;
+    gap: 4px;
+    margin: 13px 0 0;
+  }
+  .legends span {
+    gap: 4px;
+  }
+  .legends i {
+    width: 11px;
+  }
+  .legends b {
+    font-size: 15px;
+  }
+  .line {
+    font-size: 11.5px;
+    padding-left: 7px;
+    padding-right: 6px;
+  }
+  .line span {
+    width: 18px;
+  }
+  .line em {
+    font-size: 10.5px;
+  }
+  .codecard .pad {
+    gap: 6px;
+  }
+  .bar .link {
+    font-size: 12px;
+  }
+  .row .link {
+    font-size: 12px;
+  }
+  .comparison {
+    padding: 5px 8px;
+  }
+  .comparison:not(.kept) {
+    padding-right: 34px;
+  }
+  .comparison b {
+    font-size: 13px;
+  }
+  #why h2 {
+    font-size: 18px;
+  }
+  #why p {
+    font-size: 14px;
+  }
+  .whyfoot .link {
+    font-size: 12px;
+  }
+  .answers {
+    gap: 7px;
+  }
+  .auditbox .row {
+    gap: 6px;
+  }
+  .rulelabel {
+    font-size: 13px;
+  }
+  .qvalues b {
+    height: 55px;
+  }
+  .arow {
+    grid-template-columns: minmax(0, 1fr) 41px 41px 55px;
+    gap: 3px;
+  }
+  .arow code {
+    font-size: 11.5px;
+  }
+  .arow .badge {
+    padding: 0 4px;
+  }
+  .arow b {
+    font-weight: 550;
+  }
+  .intro {
+    padding: 15px 0 12px;
+  }
+  .task h2 {
+    line-height: 1.75;
+  }
+  .codecard {
+    overflow: auto;
+  }
+  .intro p {
+    font-size: 13px;
+  }
+}
+@media (max-width: 380px) {
+  nav button {
+    font-size: 12px;
+  }
+  .intro a {
+    font-size: 11px;
+  }
+  .task {
+    padding: 12px;
+  }
+  .intro .topic {
+    display: none;
+  }
+  .cell b {
+    font-size: 16px;
+  }
+  .dense b {
+    font-size: 12px;
+  }
+  .legends {
+    font-size: 11px;
+  }
+  .legends b {
+    font-size: 13px;
+  }
+  .legends i {
+    width: 8px;
+    height: 7px;
+  }
+  .line {
+    font-size: 11px;
+  }
+  .track {
+    --gap: 1.5px;
+  }
+  .rulelabel select {
+    font-size: 13px;
+  }
+  .bar {
+    margin: 12px 0;
+  }
+  .arow {
+    font-size: 11px;
+  }
+  .comparison {
+    gap: 4px;
+  }
+  .comparison b {
+    font-size: 12px;
+  }
+  .answers {
+    gap: 6px;
+  }
+  .quizbox .actions {
+    flex-direction: column;
+  }
+  .quizbox .actions button {
+    width: 100%;
+  }
+  .whyfoot .link {
+    font-size: 11.5px;
+  }
+  .row h2 {
+    font-size: 14px;
+  }
+  .row .link {
+    font-size: 11px;
+  }
+  .rulelabel select {
+    padding: 6px;
+  }
+}
+
+.task .official p > b:first-child {
+  margin-right: 0;
+}
+.task h2 {
+  text-wrap: pretty;
+}
+.arow code {
+  letter-spacing: 0;
+}
+.task p small {
+  margin-left: 6px;
+}
+@media (max-width: 850px) {
+  .task p small {
+    margin-left: 0;
+  }
+}
+@media (max-width: 500px) {
+  .intro .topic {
+    display: none;
+  }
+  .bar {
+    position: relative;
+  }
+  .bar .link {
+    position: absolute;
+    bottom: 5px;
+    right: 3px;
+  }
+  #picks {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 6px;
+  }
+  #picks .pick {
+    padding-inline: 3px;
+  }
+  #picks:has(.pick:nth-child(6)) + .link {
+    position: static;
+    margin-left: auto;
+  }
+  .task p {
+    line-height: 1.7;
+  }
+}
+.sharebar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  align-items: center;
+}
+.together {
+  font-size: 14px;
+}
+.actions a.btn {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  white-space: nowrap;
+  flex: 1;
+}
+.actions a.btn:hover {
+  text-decoration: none;
+}
+.modalbody #draft {
+  font-size: 13px;
+  line-height: 1.6;
+  word-break: break-word;
+}
+.modalbody .notice {
+  font-size: 13px;
+}
+footer a {
+  font-size: inherit;
+}
+.righttools {
+  gap: 12px;
+}
+@media (max-width: 940px) {
+  .mastin {
+    gap: 16px;
+  }
+  .righttools {
+    gap: 4px;
+  }
+  .together {
+    font-size: 13px;
+  }
+  .together svg {
+    display: none;
+  }
+  nav {
+    gap: 13px;
+  }
+}
+@media (min-width: 681px) and (max-width: 850px) {
+  .mastin {
+    gap: 6px;
+  }
+  nav {
+    gap: 10px;
+  }
+  .brand {
+    font-size: 21px;
+  }
+  .together {
+    font-size: 12px;
+  }
+}
+@media (max-width: 680px) {
+  .mastin {
+    gap: 0;
+  }
+  nav {
+    gap: 5px;
+  }
+  .righttools {
+    gap: 6px;
+  }
+  .together svg {
+    display: block;
+  }
+}
+@media (max-width: 380px) {
+  .together svg {
+    display: none;
+  }
+  .actions:has(#githubDraft) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+</style></head>
+<body>
+<header class="mast"><div class="wrap mastin">
+ <div class="brand"><i aria-hidden="true">S</i>Scriba<span>洛谷精讲</span></div>
+ <nav aria-label="栏目">
+  <button data-act="learn"><i data-ic="panel"></i>读题与推演</button>
+  <button data-act="quiz"><i data-ic="pen"></i>换数自测</button>
+  <button data-act="audit"><i data-ic="scan"></i>教学评审</button>
+  <button data-act="log"><i data-ic="book"></i>贡献记录</button>
+ </nav>
+ <div class="righttools"><button class="link together" data-act="join"><i data-ic="user"></i>参与共建</button><button class="iconbtn" data-act="help" aria-label="帮助与重置"><i data-ic="help"></i></button></div>
+</div></header>
+<main class="wrap">
+<section id="learn">
+ <div class="intro"><div class="heading"><h1><span>P1115</span> 最大子段和</h1><span class="level"><i></i>普及−</span><span class="topic">线性 DP</span></div><a href="https://www.luogu.com.cn/problem/P1115" target="_blank" rel="noopener noreferrer">洛谷原题 ↗</a></div>
+ <section class="paper task"><div>
+  <h2>给你 n 个整数，选出其中<span>连续、非空</span>的一段。最大的和是多少？</h2>
+  <p><b>输入</b>第一行是长度 n，第二行按顺序给出 n 个整数。</p>
+  <p><b>输出</b>一行一个整数，表示最大和。只要和，不用输出位置。</p>
+  <p><b>范围</b>1 ≤ n ≤ 200 000，−10 000 ≤ a<sub>i</sub> ≤ 10 000。<small>40% 的数据 n ≤ 2 000。</small></p><p><b>限制</b>时间 1 秒，内存 128 MB。</p>
+ </div><div class="official"><div class="iomatrix"><div><small>原题输入</small><pre>7
+2 -4 3 -1 2 -4 3</pre></div><div><small>输出</small><pre>4</pre></div></div>
+ <p>选第 3 到 5 项：<b>3 − 1 + 2 = 4</b>。不能跳过中间的 −1，只把 3 和 2 加起来。</p></div></section>
+ <div class="bar"><div class="seg" id="picks" aria-label="选择样例"></div><button class="link" data-act="custom"><i data-ic="pen"></i>自己换一组数</button></div>
+ <div class="grid" id="lessonGrid">
+  <div class="lessoncol">
+   <section class="paper visual" id="visual">
+    <div class="row pad"><h2><i data-ic="diagram"></i><span id="scene"></span></h2><button class="link" data-act="restart"><i data-ic="reset"></i>从头演示</button></div>
+    <div class="stage" id="stage"></div>
+    <div class="controls"><button class="iconbtn" aria-label="上一步" data-act="prev"><i data-ic="prev"></i></button><button class="play" data-act="play" aria-label="播放"></button><button class="iconbtn" aria-label="下一步" data-act="next"><i data-ic="next"></i></button><input id="scrub" type="range" min="1" max="7" value="4" aria-label="推演步骤"><output id="pos"></output><button data-act="rate" class="speed">1×</button></div>
+   </section>
+   <section class="paper codecard"><div class="row pad"><h2><i data-ic="code"></i>对应代码</h2><button class="link" data-act="fullcode">完整 C++ 代码 <i data-ic="right"></i></button></div><div id="code"></div><div id="hint"></div></section>
+  </div>
+  <aside>
+   <section class="paper reasoning"><div id="why" aria-live="polite"></div><div class="whyfoot"><button class="link" data-act="feedback"><i data-ic="flag"></i>这一步没看懂</button><button class="link" data-act="derive">为什么只比两种？<i data-ic="right"></i></button></div></section>
+   <section class="paper wrong"><div id="pitfall"></div><button data-act="quiz" class="btn primary">换组数，试试自己会不会 <i data-ic="right"></i></button></section>
+  </aside>
+ </div>
+ <section class="paper more"><h2><i data-ic="bulb"></i>从题目到算法</h2>
+ <details id="scale"><summary>为什么不试完每一段？</summary><p>第一个数开头有 n 种结尾，第二个数开头有 n − 1 种，依次相加，共 n(n + 1) / 2 段。n = 200 000 时就有 20 000 100 000 段。即使用前缀和让每段只算一次，仍要比较两百多亿次。</p><p>换个问题：每读入一个数，只求“以它结尾的最好一段”。所有段都必然有一个结尾，所以把每一步得到的最大值再取最大，就不会漏掉答案。</p></details>
+ <details id="proof"><summary>为什么不必记住以前所有的起点？</summary><div id="argument"></div></details>
+ <details><summary>两个变量怎么初始化？需要多少时间和空间？</summary><p>先读第一个数，同时赋给 cur 和 best。若把 best 初始化成 0，一个全负的数列会让程序偷偷选择空段。只有一项时，循环不执行，直接输出第一项，正好符合题意。</p><p>完整代码边读边算，每个数只处理一次，时间 O(n)，额外空间 O(1)。为方便观察，动画另外保存了每一步的状态。</p></details>
+ </section>
+</section>
+<section id="other" hidden></section>
+<footer><span id="local">草稿仅存本机</span><span>根据洛谷 P1115 改写 · 非官方开源教学项目 · <a href="https://github.com/dashu-code/scriba-luogu" target="_blank" rel="noopener noreferrer">GitHub 源码 ↗</a></span><button class="link" data-act="help">说明与重置</button></footer>
+</main><dialog id="dialog" aria-labelledby="dialogTitle"></dialog><div id="toast" hidden role="status"></div>
+<script>'use strict';
+const lesson={"old":{"id":1115,"level":2,"topic":"动态规划","fullName":"最大子段和","name":"最大子段和","tag":"线性 DP","q":"在数列 2、−3、2、2 中选一个连续非空段，最大和是多少？","tip":"结尾和与当前数比较，能接就接、接亏就重开一段，别允许空段。","cols":["当前数","结尾和","最优和"],"frames":[[["2","2","2"],"第一段只能从 2 开始，结尾和与最优和都是 2。"],[["−3","−1","2"],"接上 2 得 −1，优于另起的 −3，最优仍是 2。"],[["2","2","2"],"原来 −1 加 2 只有 1，从 2 重开，结尾和仍 2。"],[["2","4","4"],"接在 2 后面得 4，超过旧最优 2，答案是 4。"]],"kind":"样例推演"},"footer":"这是教学小例子。完整输入、输出与数据范围见洛谷原题。","reference":{"task":"给定 n 个整数，选择一段连续、非空的子段，输出最大和。","input":"第一行整数 n，第二行 n 个整数。","output":"一行一个整数，最大和。","limits":"40%:n\u003c=2000, 100%:1\u003c=n\u003c=200000, -10000\u003c=a[i]\u003c=10000","sample":[2,-4,3,-1,2,-4,3],"answer":4},"reviews":[{"title":"例子不能代替题面","evidence":"旧稿只问了四个数的答案。学生不打开原题，就不知道先读 n、再读 n 个整数，也看不到 n 最大为 20 万。","criterion":"离线也能说清输入、输出、连续且非空的要求，以及为什么不能逐段枚举。"},{"title":"错误方法也能做对旧例","evidence":"在 −3 处断开，只比较前面的 2 和后面的 2 + 2，也能得到 4。只用这个例子，学生可能以为遇到负数就该断开。","criterion":"补一组必须保留负数才能拿到最大和的例子，并演示错误方法在哪里丢分。"},{"title":"说了怎么比，没说为什么","evidence":"四帧只写“接上2得−1，优于另起的−3”“原来−1加2只有1，从2重开”，并列两个候选，却没说以i结尾的段为何只分接前段或从i重开。","criterion":"讲清所有可能的起点为什么能归为两类，再区分“到这里结束”和“到目前为止”。"}],"quizzes":[{"values":[5,-2,4,-9,6],"prompt":"这组数的最大子段和是多少？","options":[{"value":6,"feedback":"可能一看到−2、−9就断开，只取最后的6，或只比较单个数的最大值。但[5,−2,4]连续相加是5−2+4=7，带着负数−2仍比6大，所以不能见负就断。"},{"value":7,"feedback":"对。取连续段[5,−2,4]：5−2+4=7；逐项看结尾和是5、3、7、−2、6，最优和先到7，之后−9把结尾和降到−2，再从6重开也只有6，最终仍是7。"},{"value":15,"feedback":"可能是把5、4、6直接相加，跳过了中间的−2和−9；这三个数并不相邻，题目要求连续段。若连着取，[5,−2,4]是7，[4,−9,6]只有1，不能得到15。"}],"correct":7},{"values":[-6,-3,-8],"prompt":"这组数的最大子段和是多少？","options":[{"value":0,"feedback":"可能觉得全是负数就一个也不选，或把结尾和清零后拿0当答案。但题目要求连续非空段，至少要选一个数；全为负数时最大值仍是负数，不能是0。逐个看，−6、−3、−8中最大的是−3。"},{"value":-8,"feedback":"可能只盯最后一个−8，或以为绝对值最大的负数就是答案。单看−8已比−3小，再连上−6或−3只会更小：−6−3−8=−17，−3−8=−11，所以−8不是最大值。"},{"value":-3,"feedback":"对。只取 −3 就是一段。全是负数，多接一个数只会让和更小，所以选最大的那个数。"}],"correct":-3}],"cpp":"#include \u003calgorithm>\n#include \u003ciostream>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;\n    long long x;\n    cin >> x;\n    long long cur = x, best = x;\n    for (int i = 2; i \u003c= n; ++i) {\n        cin >> x;\n        cur = max(x, cur + x);\n        best = max(best, cur);\n    }\n    cout \u003c\u003c best \u003c\u003c '\\n';\n    return 0;\n}\n"};
+'use strict';
+// The teaching animation uses linear DP. The review side never consumes that trace as truth.
+function trace(a) {
+  let left = 0,
+    end = a[0],
+    best = end,
+    l = 0,
+    r = 0;
+  return a.map((x, i) => {
+    const prev = i ? end : null,
+      extend = i ? prev + x : null;
+    if (!i || extend < x) {
+      left = i;
+      end = x;
+    } else end = extend;
+    if (end > best) {
+      l = left;
+      r = i;
+      best = end;
+    }
+    return { x, prev, extend, rel: i ? Math.sign(extend - x) : null, left, end, best, l, r };
+  });
+}
+function enumerate(a) {
+  const all = [],
+    steps = [];
+  let best = -Infinity,
+    l,
+    r;
+  for (let j = 0; j < a.length; j++) {
+    let end = -Infinity,
+      extend = null,
+      left;
+    for (let i = 0; i <= j; i++) {
+      let sum = 0;
+      for (let k = i; k <= j; k++) sum += a[k];
+      all.push({ i, j, sum });
+      if (sum > best) {
+        best = sum;
+        l = i;
+        r = j;
+      }
+      if (sum > end) {
+        end = sum;
+        left = i;
+      }
+      if (i < j && (extend === null || sum > extend)) extend = sum;
+    }
+    steps.push({ extend, rel: j ? Math.sign(extend - a[j]) : null, left, end, best, l, r });
+  }
+  return { steps, all };
+}
+function verify(c) {
+  const dp = trace(c.values),
+    ref = enumerate(c.values);
+  const agree = dp.every((s, i) => Object.keys(ref.steps[i]).every((k) => s[k] === ref.steps[i][k]));
+  return { ...ref, dp, agree };
+}
+const fmt = (n) => String(n).replace(/-/g, '−');
+const op = (n) => (n < 0 ? `(${fmt(n)})` : fmt(n));
+const range = (l, r) => (l === r ? `第 ${l + 1} 项` : `第 ${l + 1}–${r + 1} 项`);
+
+const warm = lesson.old.frames.map(([row]) => Number(row[0].replace('−', '-')));
+const official = lesson.reference.sample;
+const scenes = [
+  { title: '原题样例', values: official, start: 3 },
+  { title: '四数热身', values: warm, start: 1 },
+  { title: '全是负数', values: [-4, -2, -7, -3], start: 1 },
+  { title: '两种选法打平', values: [3, -3, 4, -1, 1], start: 2 },
+  { title: '最佳段在中间', values: [-2, 4, -1, 3, -5], start: 4 },
+];
+const guide = [
+  [
+    '先拿第一个数，为什么不是 0？',
+    '题目要求至少选一个。刚读到 2，只有 [2] 合法。两个变量都从它开始，哪怕第一个数是负数也一样。',
+  ],
+  [
+    '这里为什么还保留 −4？',
+    '我们先问：如果一定要在第 2 项结束呢？单选 −4 不如 2 − 4 = −2。虽然都是负数，也不能拿 0 冒充这一项的结尾和。',
+  ],
+  [
+    '什么时候该扔掉前一段？',
+    '刚才的结尾和是 −2。带着它再加 3 只能得 1，不如从 3 重新开始。要扔掉的是负的累计和，而不是所有负数。',
+  ],
+  [
+    '遇到 −1，就应该断开吗？',
+    '别急着断。前一段有 3，加上 −1 还剩 2。如果下一项是 2，带着这份积累能凑到 4；如果断开，就只能从 2 重新开始。',
+  ],
+  [
+    '刚刚留下的 2 有什么用？',
+    '第 3、4 项留下 3 − 1 = 2，现在再接一个 2，得到 4。若在 −1 处切断，前面最多拿到 3，后面单独的 2 也追不上。',
+  ],
+  [
+    '现在和是 0，答案也变成 0 吗？',
+    '4 − 4 = 0，表示必须在第 6 项结束时最多拿到 0。之前第 3 到 5 项已经得到过 4，题目没有要求选到最后，所以保留 4。',
+  ],
+  [
+    '最后算出 3，为什么输出 4？',
+    '接上前一段的 0 或从 3 重开都得 3。它们都不如第 3 到 5 项的 4。答案要看整趟扫描里的最高值，而非最后一次的结尾和。',
+  ],
+];
+const argumentsHTML = `<p>把右端点固定在第 i 项。所有以它结尾的连续段只有两类：</p>
+<p><b>① 只取当前数。</b>这一段只有一项，和就是 x。</p>
+<p><b>② 从更早的地方开始。</b>既然连续，前一个数就一定在里面。去掉 x，剩下的必然是以第 i − 1 项结尾的一段。</p>
+<p>这些旧段接下来都要加同一个 x。较小的和加上同一个数，仍然不会超过较大的和，所以只需要保留上一步最好的结尾和 cur。</p>
+<div class="math">cur = max(x, cur + x)<br>best = max(best, cur)</div>
+<p>每一段都有右端点。每步更新 best，就是把所有可能的右端点都考虑了一遍。</p>`;
+const formatArr = (a) => a.map(fmt).join('，');
+const allowed = (a) =>
+  Array.isArray(a) &&
+  a.length >= 1 &&
+  a.length <= 8 &&
+  a.every((x) => Number.isInteger(x) && Math.abs(x) <= 99);
+function parseArray(raw) {
+  const str = raw.trim().replace(/−/g, '-');
+  if (!/^[+-]?\d+(?:(?:\s*[,，、]\s*|\s+)[+-]?\d+)*$/.test(str))
+    throw Error('用逗号或空格分隔整数，不要输入长度 n。');
+  const a = str.split(/[,，、\s]+/).map(Number);
+  if (!allowed(a)) throw Error('演示支持 1–8 项，每项在 −99 到 99 之间。');
+  return a;
+}
+// An intentionally inadequate method to compare, never used to drive the correct animation.
+function cut(a) {
+  let max = Math.max(...a),
+    sum = 0;
+  for (const x of a) {
+    if (x < 0) {
+      sum = 0;
+      continue;
+    }
+    sum += x;
+    max = Math.max(max, sum);
+  }
+  return max;
+}
+const rules = [
+  { name: '遇到负数就断开', wrong: cut, why: '负数的左右两段可能合在一起更好。' },
+  {
+    name: '允许一项也不选',
+    wrong: (a, d) => Math.max(0, d.best),
+    why: '只要还有一项，就不能用空段的 0 当答案。',
+  },
+  { name: '输出最后的结尾和', wrong: (a, d) => d.end, why: '最优段不一定包含最后一项。' },
+];
+function contrast(a, k) {
+  const p = verify({ values: a });
+  if (!p.agree) throw Error('复算结果不一致，请先复核。');
+  const d = p.steps.at(-1),
+    wrong = rules[k].wrong(a, d);
+  return { wrong, correct: d.best, diff: wrong !== d.best, l: d.l, r: d.r };
+}
+function explainStep(a, i, steps) {
+  const d = steps[i];
+  if (a === official) return guide[i];
+  if (i === 0)
+    return [
+      '先取第一项',
+      '至少要选一个数，所以用第一项同时初始化两个变量。即使没有第二个数，也已经有了合法答案。',
+    ];
+  if (a.every((x) => x < 0))
+    return [
+      '全是负数，也不能输出 0',
+      `把之前的 ${fmt(d.prev)} 带过来，只会让 ${fmt(d.x)} 更小。重开后再与之前的纪录 ${fmt(steps[i - 1].best)} 比，就能留下最大的那个负数。`,
+    ];
+  if (!d.rel)
+    return [
+      '两种选法同样好',
+      `前面的结尾和是 0，接上 ${fmt(d.x)} 与单取 ${fmt(d.x)} 的和相同。题目只要和，任选一种都对。这里保留起点较早的一段。`,
+    ];
+  if (i === a.length - 1 && d.best > d.end)
+    return [
+      '为什么不能直接输出 cur？',
+      `最后一项必须选时，最高只有 ${fmt(d.end)}。但 ${range(d.l, d.r)} 已经得到 ${fmt(d.best)}。题目允许提前结束，所以要保留较大的纪录。`,
+    ];
+  if (d.rel < 0)
+    return [
+      '放弃的是负的累计和',
+      `前一段合计 ${fmt(d.prev)}，带过来后只剩 ${fmt(d.extend)}。直接从 ${fmt(d.x)} 开始更大，所以把起点移到第 ${i + 1} 项。`,
+    ];
+  return [
+    d.x < 0 ? '不要一见负数就断开' : '之前的积累值得保留',
+    `如果必须以 ${fmt(d.x)} 结尾，带上之前的 ${fmt(d.prev)} 可以得到 ${fmt(d.end)}，比独自取 ${fmt(d.x)} 多 ${fmt(d.prev)}。${d.end < 0 ? '这一步结果已经为负，下一步就会重开。' : '下一步也会重新比较。'}`,
+  ];
+}
+const categories = [
+  '题意或输入输出没交代清楚',
+  '例子没有体现难点',
+  '推导跳步，跟不上',
+  '动画与代码对不上',
+  '其他学习障碍',
+];
+const fixes = [
+  ['读题', '补全一般任务、输入输出、数据规模，并解释 20 万项为什么不能逐段试。'],
+  ['举例', '原题样例必须保留 −1 才能得到 4；旧例保留为热身。'],
+  ['推导', '固定右端点，证明为何只比较两项，再分别追踪 cur 与 best。'],
+];
+// The review lab is a local replay against the original lesson, not a claim of live AI review.
+function evaluate(entry, history) {
+  if (!Number.isInteger(entry.k) || !rules[entry.k] || !allowed(entry.a))
+    throw Error('请选择误解并填写合法数列。');
+  const { k, a } = entry,
+    old = contrast(warm, k),
+    now = contrast(a, k);
+  const previously = history.some((x) => x.status === 'accepted' && x.k === k);
+  const status = !now.diff ? 'weak' : previously ? 'covered' : 'accepted';
+  return { k, a, old, now, status, points: status === 'accepted' ? 3 : 0 };
+}
+function addExample(db, entry) {
+  const t = evaluate(entry, db.examples);
+  if (db.examples.some((x) => x.k === t.k && String(t.a) === String(x.a)))
+    throw Error('这个例子和误解已对照过，请到贡献记录查看。');
+  if (db.examples.length >= 60) throw Error('演示记录已满。可在帮助中重置。');
+  db.examples.push(t);
+  return t;
+}
+function addNote(db, t) {
+  if (
+    !Number.isInteger(t.kind) ||
+    !categories[t.kind] ||
+    !allowed(t.a) ||
+    !Number.isInteger(t.step) ||
+    t.step < 0 ||
+    t.step >= t.a.length ||
+    typeof t.text !== 'string' ||
+    !t.text.trim() ||
+    t.text.length > 260
+  )
+    throw Error('请写出具体卡在哪一步。');
+  if (
+    db.notes.some(
+      (x) =>
+        x.kind === t.kind && String(x.a) === String(t.a) && x.step === t.step && x.text === t.text.trim(),
+    )
+  )
+    throw Error('相同反馈已记录。');
+  if (db.notes.length >= 60) throw Error('演示记录已满。可在帮助中重置。');
+  db.notes.push({ kind: t.kind, step: t.step, a: t.a, text: t.text.trim() });
+}
+function restore(saved = {}) {
+  const db = { examples: [], notes: [], answers: [null, null] };
+  for (const x of saved.examples || []) addExample(db, x);
+  for (const x of saved.notes || []) addNote(db, x);
+  if (Array.isArray(saved.answers))
+    db.answers = lesson.quizzes.map((q, i) =>
+      q.options.some((o) => o.value === saved.answers[i]) ? saved.answers[i] : null,
+    );
+  return db;
+}
+
+// START UI
+const paths = {
+  panel: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18m-7 0v10"/>',
+  history: '<path d="M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v5l3 2"/>',
+  book: '<path d="M19 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h13v14H6a2 2 0 0 0-2 2m14-2v4M8 8h7m-7 4h4"/>',
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1.2.9-1.5 1.2-1.5 2M12 16v.2"/>',
+  layers: '<path d="M12 3 2 8l10 5 10-5-10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/>',
+  down: '<path d="m6 9 6 6 6-6"/>',
+  right: '<path d="m9 6 6 6-6 6"/>',
+  left: '<path d="m15 6-6 6 6 6"/>',
+  spark:
+    '<path d="M10 4c1.4 6.8 2.2 7.6 9 9-6.8 1.4-7.6 2.2-9 9-1.4-6.8-2.2-7.6-9-9 6.8-1.4 7.6-2.2 9-9ZM19 2v6m-3-3h6"/>',
+  diagram:
+    '<rect x="3" y="4" width="7" height="6" rx="1"/><rect x="14" y="14" width="7" height="6" rx="1"/><path d="M6.5 10v7H11m6.5-3V7H13"/>',
+  prev: '<path d="M5 5v14m14-14L9 12l10 7V5Z"/>',
+  next: '<path d="M19 5v14M5 5l10 7-10 7V5Z"/>',
+  play: '<path fill="currentColor" d="M7 4.7a.6.6 0 0 1 1-.5l11 7.3a.6.6 0 0 1 0 1L8 19.8a.6.6 0 0 1-1-.5Z"/>',
+  pause: '<path stroke-width="4" d="M8 6v12m8-12v12"/>',
+  code: '<path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 3l-4 18"/>',
+  medal: '<circle cx="12" cy="9" r="6.5"/><path d="m8 14-2 8 6-3 6 3-2-8"/>',
+  scan: '<path d="M3 8V5a2 2 0 0 1 2-2h3m8 0h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3M2 12h20"/>',
+  pen: '<path d="m4 16 13-13a1.5 1.5 0 0 1 2 0l2 2a1.5 1.5 0 0 1 0 2L8 20l-5 1 1-5ZM15 5l4 4"/>',
+  check: '<path d="m5 12 4.5 4.5L19 7"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2"/>',
+  bot: '<path d="M12 3v4M10 3h4M2 12v4m20-4v4M9 13v2m6-2v2"/><rect x="5" y="7" width="14" height="13" rx="3"/>',
+  judge: '<path d="M12 3v17m-5 1h10M4 6h16M6 6l-4 9h8L6 6zm12 0-4 9h8l-4-9ZM2 15q4 5 8 0m4 0q4 5 8 0"/>',
+  close: '<path d="m6 6 12 12M6 18 18 6"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.2"/>',
+  bulb: '<path d="M9 17c0-4-4-4-4-8a7 7 0 0 1 14 0c0 4-4 4-4 8H9Zm1 4h4"/>',
+  flag: '<path d="M5 21V4c6-5 10 4 15-1v11c-5 5-9-4-15 1"/>',
+  reset: '<path d="M3 11a9 9 0 1 1 2 7M3 5v6h6"/>',
+};
+const $ = (id) => document.getElementById(id),
+  act = (name) => document.querySelector(`[data-act="${name}"]`);
+const ic = (name) => `<svg viewBox="0 0 24 24" aria-hidden="true">${paths[name]}</svg>`;
+document.querySelectorAll('[data-ic]').forEach((e) => (e.outerHTML = ic(e.dataset.ic)));
+const esc = (x) =>
+  String(x).replace(
+    /[&<>"']/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
+  );
+const avatar = (a) =>
+  `<span class="avatar ${a}">${ic({ human: 'user', writer: 'spark', bot: 'bot' }[a])}</span>`;
+const button = (a, label, icon = '', css = 'btn outline', no = '') =>
+  `<button type="button" class="${css}" data-act="${a}" data-no="${no}">${icon ? ic(icon) : ''}${label}</button>`;
+const badge = (state, text) => `<span class="badge ${state}">${text}</span>`;
+
+let toastClock = 0;
+function toast(text) {
+  clearTimeout(toastClock);
+  $('toast').textContent = text;
+  $('toast').hidden = false;
+  toastClock = setTimeout(() => ($('toast').hidden = true), 3600);
+}
+function playIcon() {
+  const b = act('play');
+  b.innerHTML = ic(interval ? 'pause' : 'play');
+  b.setAttribute('aria-label', interval ? '暂停' : '播放');
+}
+function stop() {
+  clearInterval(interval);
+  interval = 0;
+  playIcon();
+}
+const dialog = $('dialog');
+function modal(title, content, confirm = '', onSubmit = null) {
+  stop();
+  $('toast').hidden = true;
+  dialog.innerHTML = `<div class="row modalhead"><h2 id="dialogTitle">${title}</h2><button class="iconbtn" aria-label="关闭" data-act="close">${ic('close')}</button></div><form id="form"><div class="modalbody">${content}<p role="alert" id="error"></p></div>${confirm ? `<div class="modalfoot">${button('close', '取消', '', 'btn outline')}<button class="btn primary" type="submit">${confirm}</button></div>` : ''}</form>`;
+  if (!dialog.open) dialog.showModal();
+  dialog.scrollTop = 0;
+  $('form').onsubmit = (e) => {
+    e.preventDefault();
+    if (!onSubmit) return;
+    try {
+      onSubmit(new FormData(e.currentTarget));
+    } catch (err) {
+      $('error').textContent = err.message;
+    }
+  };
+}
+
+const key = 'scriba.teaching.p1115.2';
+let db = restore(),
+  memoryOnly = false,
+  scene = 0,
+  step = 3,
+  view = 'learn',
+  interval = 0,
+  speed = 1,
+  quiz = 0;
+try {
+  db = restore(JSON.parse(localStorage.getItem(key) || '{}'));
+} catch {
+  memoryOnly = true;
+  $('local').textContent = '临时模式，不保存';
+}
+function save() {
+  if (memoryOnly) return;
+  try {
+    localStorage.setItem(key, JSON.stringify(db));
+  } catch {
+    memoryOnly = true;
+    $('local').textContent = '临时模式，不保存';
+    toast('浏览器未允许保存，本次仍可使用。');
+  }
+}
+const data = () => scenes[scene].values;
+const maxStep = () => data().length - 1;
+function navigate(route) {
+  stop();
+  view = route;
+  $('learn').hidden = route !== 'learn';
+  $('other').hidden = route === 'learn';
+  for (const b of document.querySelectorAll('nav button'))
+    b.setAttribute('aria-current', b.dataset.act === view ? 'page' : 'false');
+  if (route === 'learn') render();
+  else if (route === 'quiz') showQuiz();
+  else if (route === 'audit') audit();
+  else log();
+  window.scrollTo(0, 0);
+}
+function openScene(j, pos = scenes[j].start, focus = false) {
+  stop();
+  scene = j;
+  step = pos;
+  if (view !== 'learn') navigate('learn');
+  else render();
+  if (focus) $('picks').scrollIntoView({ block: 'start' });
+}
+function play(fromStart = false) {
+  if (interval && !fromStart) {
+    stop();
+    return;
+  }
+  stop();
+  if (fromStart || step === maxStep()) {
+    step = 0;
+    render();
+  }
+  if (!maxStep()) return;
+  interval = setInterval(() => {
+    if (step < maxStep()) step++;
+    render();
+    if (step === maxStep()) stop();
+  }, 4200 / speed);
+  playIcon();
+}
+function move(i) {
+  stop();
+  step = Math.max(0, Math.min(maxStep(), i));
+  render();
+}
+function openArray(a) {
+  const existing = scenes.slice(0, 5).findIndex((c) => String(c.values) === String(a));
+  if (existing >= 0) {
+    openScene(existing, 0, true);
+    return;
+  }
+  scenes[5] = { title: '自选数列', values: a, start: 0 };
+  openScene(5, 0, true);
+}
+const arrayField = (value = '4 −2 5 −10 2') =>
+  `<label class="field">输入数列<input name="array" maxlength="60" required autocomplete="off" value="${esc(value)}"></label><small>动画最多 8 项，每项 −99 到 99。只填数列，不填 n。这是演示限制，不是题目限制。</small>`;
+function custom() {
+  modal('换一组数据推演', arrayField(), '开始推演', (f) => {
+    const a = parseArray(f.get('array'));
+    dialog.close();
+    openArray(a);
+  });
+}
+function render() {
+  const a = data(),
+    n = a.length,
+    i = step,
+    dp = trace(a),
+    d = dp[i],
+    last = i === n - 1;
+  const prev = dp[i - 1];
+  if ($('picks').dataset.num !== String(scenes.length)) {
+    $('picks').innerHTML = scenes.map((c, k) => button('case', c.title, '', 'pick', k)).join('');
+    $('picks').dataset.num = scenes.length;
+  }
+  for (const b of $('picks').children) b.setAttribute('aria-pressed', Number(b.dataset.no) === scene);
+  $('scene').textContent = `${scenes[scene].title} · 第 ${i + 1} 步`;
+  const stripe = (l, r, name, count, cls) =>
+    `<div class="band ${cls}" style="grid-column:${l + 1}/${r + 2}"><span>${name} ${fmt(count)}</span></div>`;
+  $('stage').innerHTML = `<div class="track ${n > 5 ? 'dense' : ''}" style="--n:${n}">
+ ${a.map((x, k) => `<button class="cell ${k === i ? 'current' : k >= d.left && k < i ? 'used' : ''}" data-act="jump" data-no="${k}" aria-label="第 ${k + 1} 项，数值 ${fmt(x)}" ${k === i ? 'aria-current="step"' : ''}><small>${k + 1}</small><b>${fmt(x)}</b></button>`).join('')}
+ ${stripe(d.left, i, '结尾和', d.end, 'end')}${stripe(d.l, d.r, '最优和', d.best, 'best')}</div>
+ <div class="legends"><span><i></i>以当前项结尾 <b>${fmt(d.end)}</b></span><span><i></i>目前最大 <b>${fmt(d.best)}</b></span></div>`;
+  $('scrub').max = n;
+  $('scrub').value = i + 1;
+  $('scrub').style.setProperty('--fill', `${n === 1 ? 100 : (i * 100) / (n - 1)}%`);
+  $('pos').innerHTML = `<b>${i + 1}</b> / ${n}`;
+  act('prev').disabled = i === 0;
+  act('next').disabled = last;
+  act('restart').disabled = act('play').disabled = $('scrub').disabled = n === 1;
+  const [head, why] = explainStep(a, i, dp);
+  const line = (label, value, on) =>
+    `<div class="comparison ${on ? 'kept' : ''}"><span>${label}</span><b>${value}</b>${on ? ic('check') : ''}</div>`;
+  $('why').innerHTML =
+    `<div class="subrow"><b>${last ? '最后一步' : `第 ${i + 1} 项 · 读入 ${fmt(d.x)}`}</b><span>${i === 0 ? '初始化' : d.rel > 0 ? '接上前段' : d.rel < 0 ? '重新开始' : '两者相等'}</span></div>
+ <h2>${head}</h2><p>${why}</p><div class="calc">${i === 0 ? line('只能从第一项开始', fmt(d.x), true) : line('接上前一段', `${fmt(d.prev)} + ${op(d.x)} = ${fmt(d.extend)}`, d.rel >= 0) + line('只取当前项', fmt(d.x), d.rel <= 0)}</div>
+ <div class="finalsum">${last ? '最终答案' : '目前最优'}：<b>${fmt(d.best)}</b> <span>取${range(d.l, d.r)}</span></div>`;
+  const lines = lesson.cpp.trimEnd().split('\n');
+  const rows = [9, 10, 11, 12, 13, 14, 15];
+  $('code').innerHTML = rows
+    .map((k) => {
+      const active = (!i && k === 9) || (i > 0 && (k === 12 || k === 13)) || (last && k === 15);
+      const value = active
+        ? { 9: `${fmt(d.x)}`, 12: `${fmt(d.end)}`, 13: `${fmt(d.best)}`, 15: `${fmt(d.best)}` }[k]
+        : '';
+      const str = esc(lines[k].slice(4))
+        .replace(/\b(long long|for|int)\b/g, '<i>$1</i>')
+        .replace(/max/g, '<b>max</b>');
+      return `<div class="line ${active ? 'lit' : ''}"><span>${k + 1}</span><code>${str}</code><em>${value !== '' ? '→ ' + value : ''}</em></div>`;
+    })
+    .join('');
+  $('hint').innerHTML =
+    `${ic('bulb')}<span>${!i ? '已读入第一项，让 cur 和 best 都等于它。' : `cur = ${fmt(d.end)}。拿它和旧纪录 ${fmt(prev.best)} 比，${d.end > prev.best ? '刷新为 ' + fmt(d.best) : '仍保留 ' + fmt(d.best)}。`}${last ? ' 最后输出 best。' : ''}</span>`;
+  let which = a.every((x) => x < 0) ? 1 : scene === 4 ? 2 : 0;
+  const r = contrast(a, which);
+  $('pitfall').innerHTML =
+    `<div class="row"><h3>换个做法会怎样？</h3>${button('audit', '看评审 →', '', 'link')}</div><p>如果${rules[which].name}，${r.diff ? '这组数会算错。' : '这组数恰好也能过，不能据此认定方法正确。'}</p>
+ <div class="versus"><div><small>错误方法</small><b>${fmt(r.wrong)}</b></div><span>${r.diff ? '≠' : '='}</span><div><small>正确答案</small><b>${fmt(r.correct)}</b></div></div>`;
+}
+function derive() {
+  modal(
+    '为什么只有接上和重开？',
+    argumentsHTML +
+      `<p>例如原题第 4 项是 −1。第 3 项结尾的三个候选和是 1、−1、3。每个都减 1 后，顺序没变。只要用最大的 3 去接，再与单取 −1 比就够了。</p><div class="actions">${button('close', '回到推演', '', 'btn primary')}</div>`,
+  );
+}
+function fullcode() {
+  modal(
+    '完整代码 · C++',
+    `<p>按题目格式输入，先读 n，再逐个读数。高亮部分与动画当前步骤对应。</p><pre class="source">${lesson.cpp
+      .trimEnd()
+      .split('\n')
+      .map(
+        (line, k) =>
+          `<span class="${(!step && k === 9) || (step && (k === 12 || k === 13)) || (step === maxStep() && k === 15) ? 'lit' : ''}">${esc(line) || ' '}</span>`,
+      )
+      .join(
+        '',
+      )}</pre><p>时间 O(n)，额外空间 O(1)。这里用 long long 保存和。</p><div class="actions">${button('copy', '复制代码', 'code', 'btn primary')}${button('close', '返回')}</div>`,
+  );
+}
+async function copy() {
+  try {
+    await navigator.clipboard.writeText(lesson.cpp);
+    act('copy').textContent = '已复制';
+  } catch {
+    const sel = window.getSelection(),
+      r = document.createRange();
+    r.selectNodeContents(document.querySelector('.source'));
+    sel.removeAllRanges();
+    sel.addRange(r);
+    $('error').textContent = '请选中代码后按 Ctrl+C 复制。';
+  }
+}
+const topbar = (title, subtitle) =>
+  `<div class="intro"><div><h1>${title}</h1><p>${subtitle}</p></div>${button('learn', '回到精讲', 'left')}</div>`;
+function showQuiz() {
+  const q = lesson.quizzes[quiz],
+    chosen = q.options.find((x) => x.value === db.answers[quiz]),
+    ok = chosen?.value === q.correct;
+  $('other').innerHTML =
+    topbar('换数自测', '先自己选一段，再看看你的方法能不能用在另一组数上。') +
+    `<div class="paper quizbox"><div class="seg">${lesson.quizzes.map((x, j) => `<button class="pick" aria-pressed="${quiz === j}" data-act="qpick" data-no="${j}">第 ${j + 1} 题${db.answers[j] === x.correct ? ' ✓' : ''}</button>`).join('')}</div>
+ <h2>${q.prompt}</h2><div class="qvalues">${q.values.map((x) => `<b>${fmt(x)}</b>`).join('')}</div>
+ <div class="answers">${q.options.map((o) => button('answer', fmt(o.value), '', `btn outline ${chosen === o ? (ok ? 'correct' : 'miss') : ''}`, o.value)).join('')}</div>
+ ${chosen ? `<div class="notice ${ok ? 'good' : 'warn'}">${ic(ok ? 'check' : 'bulb')}<span>${esc(chosen.feedback)}</span></div><div class="actions">${button('qdemo', '逐步推演这组数', 'diagram')}${quiz === 0 ? button('qpick', '下一题', 'right', 'btn primary', 1) : button('again', '再做一次', 'reset', 'btn primary')}</div>` : '<p>选择一个答案，查看对应的思路分析。</p>'}</div>`;
+}
+
+// Drafts stay on the device. The issue page is only opened by its author.
+const repo = 'https://github.com/dashu-code/scriba-luogu';
+const site = 'https://dashu-code.github.io/scriba-luogu/';
+function replayLink(a, i) {
+  return `${site}#a=${a.join(',')}&step=${i + 1}`;
+}
+function restoreLink() {
+  if (!location.hash.startsWith('#a=')) return;
+  const params = new URLSearchParams(location.hash.slice(1));
+  try {
+    const a = parseArray(params.get('a')),
+      n = Number(params.get('step'));
+    if (!Number.isInteger(n) || n < 1 || n > a.length) throw Error('Invalid step');
+    openArray(a);
+    move(n - 1);
+  } catch {
+    openScene(0);
+    toast('回放参数无效，已打开原题样例。');
+  }
+}
+window.addEventListener('hashchange', restoreLink);
+function join() {
+  modal(
+    '一起改进这道题',
+    `<div class="helptext">
+ <p>不必会编程。先做一道自测，再告诉我们：哪一步让你停下来想了很久？</p>
+ <h3>说说没看懂的地方</h3><p>在推演页点击「这一步没看懂」。我们会带上数列、步骤和回放链接。可以复制给朋友，或到 GitHub 公开提问。</p>
+ <h3>贡献一个更好的例子</h3><p>在「教学评审」选一个误解，输入一组数验证。点击「分享例子」就能带上对照结果，不用自己整理。</p>
+ <h3>想直接改讲解或代码？</h3><p><a target="_blank" rel="noopener noreferrer" href="${repo}/blob/main/CONTRIBUTING.md">阅读贡献指南 ↗</a>　<a target="_blank" rel="noopener noreferrer" href="${repo}/issues">查看公开反馈 ↗</a></p></div>
+ <div class="actions">${button('toFeedback', '提学习反馈', 'pen', 'btn primary')}${button('toAudit', '试着补个例子', 'layers')}</div>`,
+  );
+}
+function shareNote(i) {
+  const t = db.notes[i];
+  const note = t.text
+    .split(/\r?\n/)
+    .map((x) => `    ${x}`)
+    .join('\n');
+  previewDraft(
+    `[P1115] ${categories[t.kind]} · 第 ${t.step + 1} 步`,
+    `题目：P1115 最大子段和\n类型：${categories[t.kind]}\n数列：${formatArr(t.a)}\n第 ${t.step + 1} 步：${replayLink(t.a, t.step)}\n\n我的疑问：\n\n${note}`,
+  );
+}
+function shareExample(i) {
+  const t = db.examples[i];
+  previewDraft(
+    `[P1115] 样例建议 · ${rules[t.k].name}`,
+    `题目：P1115 最大子段和\n希望检验的误解：${rules[t.k].name}\n数列：${formatArr(t.a)}\n错误方法得到 ${fmt(t.now.wrong)}，正确最大和为 ${fmt(t.now.correct)}（${range(t.now.l, t.now.r)}）。\n${t.now.diff ? '这组数能区分两种方法。' : '这组数不能区分两种方法，只适合热身。'}\n回放：${replayLink(t.a, t.a.length - 1)}`,
+  );
+}
+function previewDraft(title, body) {
+  const issue = new URL(repo + '/issues/new');
+  issue.searchParams.set('title', title);
+  issue.searchParams.set('body', body);
+  modal(
+    '分享给维护者',
+    `<p>这份草稿只在你的浏览器里。<strong>没有 GitHub 账号</strong>也可以复制，发给邀请你的朋友。</p>
+ <label class="field">${esc(title)}<textarea rows="8" id="draft" readonly>${esc(body)}</textarea></label>
+ <div class="notice warn">${ic('info')}<span>检查是否含个人信息。前往 GitHub 会把这份内容带到新建页面，并可能留在浏览历史中。登录并确认提交后，所有人都能看到。</span></div>
+ <div class="actions">${button('copyDraft', '复制给朋友', 'book', 'btn primary')}<a class="btn outline" id="githubDraft" target="_blank" rel="noopener noreferrer" href="${esc(issue.href)}">去 GitHub 提交 ↗</a></div>`,
+  );
+}
+async function copyDraft() {
+  const field = $('draft');
+  try {
+    await navigator.clipboard.writeText(field.value);
+    if (dialog.open && $('draft') === field) act('copyDraft').textContent = '已复制';
+  } catch {
+    if (!field.isConnected) return;
+    field.focus();
+    field.select();
+    $('error').textContent = '已选中，请长按复制或按 Ctrl+C。';
+  }
+}
+
+function feedback() {
+  modal(
+    '这一步没看懂',
+    `<small>P1115 · ${scenes[scene].title} · 第 ${step + 1} 步</small><blockquote>${esc(explainStep(data(), step, trace(data()))[0])}</blockquote>
+ <label class="field">哪里需要补充？<select name="kind">${categories.map((c, k) => `<option value="${k}" ${k === 2 ? 'selected' : ''}>${c}</option>`).join('')}</select></label>
+ <label class="field">你能跟到哪一步？是哪句话让你卡住了？<textarea name="text" required maxlength="260" rows="4" placeholder="例如：我明白 3 − 1 = 2，但不知道为什么画面上还要留下 3。"></textarea></label><p>不必先想出正确解法。保存后可复制给朋友，或预览并前往 GitHub 提交。请勿填写个人隐私。</p>`,
+    '保存并预览',
+    (f) => {
+      addNote(db, { kind: +f.get('kind'), a: data(), step, text: f.get('text') });
+      save();
+      dialog.close();
+      navigate('log');
+      shareNote(db.notes.length - 1);
+    },
+  );
+}
+const compareRow = (name, a, k) => {
+  const z = contrast(a, k);
+  return `<div class="arow"><span><b>${name}</b><code>${formatArr(a)}</code></span><strong>${fmt(z.wrong)}</strong><strong>${fmt(z.correct)}</strong>${badge(z.diff ? 'fixed' : 'manual', z.diff ? '能区分' : '看不出')}</div>`;
+};
+function audit() {
+  $('other').innerHTML =
+    topbar('教学评审', 'P1115 · 用真实的旧稿对照精讲版。即使计算无误，例子也可能让学生误判规律。') +
+    `<section class="paper auditbox"><div class="row"><h2>${ic('diagram')}旧例能识别这个误解吗？</h2>${button('original', '查看旧稿', 'history', 'link')}</div>
+ <label class="rulelabel">假设学生的做法是<select id="rule">${rules.map((r, k) => `<option value="${k}">${r.name}</option>`).join('')}</select></label><div id="contrast"></div>
+ <div class="lab"><h3>给旧稿补一组更有用的数</h3><p>不比长度。只看它能否让上面的错误方法与正确答案产生差别。</p><form id="lab"><input name="array" aria-label="补充的样例" value="5 −2 4 −9 6" maxlength="60" required><button type="submit" class="btn primary">对照验证</button></form>
+ <small>离线评审练习 · 输入 1–8 个整数，每项 −99 到 99。每种误解首次补出有效反例，演示贡献 +3。</small><div id="checkResult" role="status"></div></div></section>
+ <div class="row reviewhead"><h2>旧稿评审与修改</h2><small>DSF 预审 · 意见已整理，数字已复算</small></div>
+ <div class="audits">${lesson.reviews.map((r, i) => `<section class="paper assessment"><small>0${i + 1} / ${fixes[i][0]}</small><h3>${r.title}</h3><p>${esc(r.evidence)}</p><details><summary>怎样才算补到位？</summary><p>${esc(r.criterion)}</p></details><div class="patched">${ic('check')}<span>${fixes[i][1]}</span></div>${button('see', i === 0 ? '查看题面与规模' : i === 1 ? '看原样例第 4 步' : '查看推导', 'right', 'link', i)}</section>`).join('')}</div>`;
+  const rule = $('rule');
+  rule.onchange = () => {
+    const k = +rule.value,
+      a = [official, scenes[2].values, scenes[4].values][k];
+    $('contrast').innerHTML =
+      `<div class="arow labels"><span>样例</span><span>该做法</span><span>正确值</span><span>区分效果</span></div>${compareRow('四数热身 · 旧稿唯一示例', warm, k)}${compareRow(['洛谷原题', '全是负数', '最佳段在中间'][k], a, k)}<p class="contrastwhy">${ic('bulb')}${
+        [
+          '遇负就断，原样例只剩下 2、3、2、3 四个单独的正数，最多取 3。正确方法允许中间夹着 −1，能拿到 3 − 1 + 2 = 4。',
+          '如果允许什么也不选，旧例的答案仍是 4，全负数列却会错答 0。题目明说非空，只选 −2 才是最好的。',
+          '旧例最优段刚好在最后结束，直接输出结尾和也能过。新例中第 2 到 4 项得 6，接上最后的 −5 只剩 1。',
+        ][k]
+      }</p>`;
+    $('lab').elements.array.value = ['5 −2 4 −9 6', '−5 −1 −9', '4 3 −8'][k];
+    $('checkResult').replaceChildren();
+  };
+  rule.onchange();
+  $('lab').onsubmit = (e) => {
+    e.preventDefault();
+    const f = e.currentTarget;
+    try {
+      const t = addExample(db, { k: +rule.value, a: parseArray(f.elements.array.value) });
+      save();
+      $('checkResult').innerHTML =
+        result(t) +
+        `<div class="sharebar">${button('replayExample', '推演这组数', 'diagram', 'link', db.examples.length - 1)}${button('shareExample', '分享例子', 'right', 'link', db.examples.length - 1)}</div>`;
+    } catch (err) {
+      $('checkResult').textContent = err.message;
+    }
+  };
+}
+function result(t) {
+  const z = t.now;
+  const message =
+    t.status === 'weak'
+      ? '两种做法在这组数上碰巧一样。它能当热身，但没有检验这个误解。'
+      : t.status === 'covered'
+        ? '反例有效，不过这类误解在你的评审练习中已有反例，不重复计分。'
+        : '有效反例，已收进本机练习集。';
+  return `<div class="notice ${z.diff ? 'good' : 'warn'}">${ic(z.diff ? 'check' : 'info')}<div><b>${message} ${t.points ? '+3 分' : '不加减分'}</b><p>${rules[t.k].name}得到 ${fmt(z.wrong)}；正确选择是${range(z.l, z.r)}，和为 ${fmt(z.correct)}。${rules[t.k].why}</p></div></div>`;
+}
+function original() {
+  const old = lesson.old;
+  modal(
+    '旧稿 · 样例推演',
+    `<small>Scriba 早期版本 · 四数热身</small><blockquote>${esc(old.q)}</blockquote>${old.frames.map(([v, t], i) => `<p><b>第 ${i + 1} 步</b>　${esc(t)}</p>`).join('')}<div class="divider"></div><p>解题提示：${esc(old.tip)}</p><p>${esc(lesson.footer)}</p><div class="actions">${button('close', '返回评审', '', 'btn primary')}</div>`,
+  );
+}
+function see(i) {
+  if (i === 2) {
+    derive();
+    return;
+  }
+  openScene(0, 3, i === 1);
+  if (!i) $('scale').open = true;
+}
+function log() {
+  const earned = db.examples.reduce((x, y) => x + y.points, 0);
+  $('other').innerHTML =
+    topbar('贡献记录', '演示分奖励首次补齐教学盲点。没有看懂也可以发言，反馈不必附带完整解法。') +
+    `<div class="totals">${[
+      ['我的演示分', earned],
+      ['已覆盖的误解', `${earned / 3} / 3`],
+      ['本机反馈', db.notes.length],
+    ]
+      .map(([s, n]) => `<div class="paper account"><strong>${s}</strong><small></small><b>${n}</b></div>`)
+      .join('')}</div>
+ <section class="paper logbox"><div class="row"><h2>${ic('flag')}学习反馈</h2>${button('learn', '去精讲提意见', 'right', 'link')}</div>
+ ${
+   db.notes.length
+     ? db.notes
+         .map(
+           (t, i) =>
+             `<div class="noterow"><div class="row"><b>${categories[t.kind]}</b>${badge('manual', '本机草稿')}</div><small>P1115 · ${formatArr(t.a)} · 第 ${t.step + 1} 步</small><p>${esc(t.text)}</p><div class="sharebar">${button('replayNote', '回到这一步', 'left', 'link', i)}${button('shareNote', '分享反馈', 'right', 'link', i)}</div></div>`,
+         )
+         .reverse()
+         .join('')
+     : '<p>还没有反馈。点击精讲中的「这一步没看懂」，可记录具体卡点。</p>'
+ }</section>
+ <section class="paper logbox"><div class="row"><h2>${ic('layers')}补充的反例</h2>${button('audit', '去评审', 'right', 'link')}</div>
+ ${
+   db.examples.length
+     ? db.examples
+         .map(
+           (t, i) =>
+             `<div class="noterow"><b>${rules[t.k].name}</b><p>${formatArr(t.a)}</p>${result(t)}<div class="sharebar">${button('replayExample', '回放', 'diagram', 'link', i)}${button('shareExample', '分享例子', 'right', 'link', i)}</div></div>`,
+         )
+         .reverse()
+         .join('')
+     : '<p>还没有补充样例。到「教学评审」试试哪组数能让错误方法露出破绽。</p>'
+ }</section>
+ <p class="fine">练习分与反馈保存在当前浏览器，不会自动上传。前往 GitHub 后，点击提交才会公开发布。</p>`;
+}
+function help() {
+  modal(
+    '使用说明',
+    `<div class="helptext"><p>本页针对 P1115 重新设计。顶部是按洛谷题意改写的任务与原题样例；「四数热身」保留旧稿的小例子。初次打开定位到最容易误解的第 4 步。用左右键切换、空格播放，或点「从头演示」。</p>
+ <h3>哪些内容由 AI 完成？</h3><p>精讲由 AI 辅助编写，DeepSeek Flash 事先审阅旧稿并参与制作练习。评审意见经过编辑和数学核对。网页不会实时调用模型，用户反馈默认只保存在本机。可在贡献记录中分享。</p>
+ <h3>怎样判断反例有效？</h3><p>针对选定的误解，分别用错误策略、动态规划和非空段枚举计算。两种正确算法一致且与错误方法不同，才算这组数能说明问题。能区分一个误解并不代表覆盖整道题。</p>
+ <h3>如何记分？</h3><p>在旧稿副本上练习，同一种误解只给首次有效反例加 3 分。主观意见留待复核，不按字数、例子长度或投诉次数加减分。</p></div><div class="actions">${button('close', '知道了', '', 'btn primary')}${button('reset', '重置本机练习', 'reset')}</div>`,
+  );
+}
+function reset() {
+  modal('重置本机练习？', '<p>仅清除本页自测、反馈、反例与演示分。不改动题库。</p>', '确认重置', () => {
+    db = restore();
+    save();
+    quiz = 0;
+    scenes.length = 5;
+    dialog.close();
+    openScene(0);
+    navigate('learn');
+  });
+}
+const handlers = {
+  learn: () => navigate('learn'),
+  quiz: () => navigate('quiz'),
+  audit: () => navigate('audit'),
+  log: () => navigate('log'),
+  case: (j) => openScene(j),
+  jump: move,
+  next: () => move(step + 1),
+  prev: () => move(step - 1),
+  restart: () => play(true),
+  play: () => play(),
+  rate: () => {
+    speed = { 1: 1.5, 1.5: 2, 2: 0.5, 0.5: 1 }[speed];
+    act('rate').textContent = speed + '×';
+    if (interval) {
+      stop();
+      play();
+    }
+  },
+  join,
+  toFeedback: () => {
+    dialog.close();
+    feedback();
+  },
+  toAudit: () => {
+    dialog.close();
+    navigate('audit');
+  },
+  shareNote,
+  shareExample,
+  copyDraft,
+  custom,
+  derive,
+  fullcode,
+  copy,
+  feedback,
+  original,
+  see,
+  help,
+  reset,
+  close: () => dialog.close(),
+  qpick: (j) => {
+    quiz = j;
+    showQuiz();
+  },
+  answer: (n) => {
+    db.answers[quiz] = n;
+    save();
+    showQuiz();
+  },
+  qdemo: () => openArray(lesson.quizzes[quiz].values),
+  again: () => {
+    quiz = 0;
+    db.answers = [null, null];
+    save();
+    showQuiz();
+  },
+  replayExample: (j) => openArray(db.examples[j].a),
+  replayNote: (j) => {
+    const t = db.notes[j];
+    openArray(t.a);
+    move(t.step);
+  },
+};
+$('argument').innerHTML = argumentsHTML;
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-act]');
+  if (b && !b.disabled) handlers[b.dataset.act](Number(b.dataset.no));
+});
+$('scrub').oninput = (e) => move(+e.target.value - 1);
+document.addEventListener('keydown', (e) => {
+  if (
+    dialog.open ||
+    view !== 'learn' ||
+    e.altKey ||
+    e.metaKey ||
+    e.ctrlKey ||
+    e.target.closest('input,select,textarea,summary')
+  )
+    return;
+  if (e.key === ' ' && e.target.closest('button')) return;
+  const a = { ArrowLeft: 'prev', ArrowRight: 'next', ' ': 'play' }[e.key];
+  if (a && !act(a).disabled) {
+    e.preventDefault();
+    handlers[a]();
+  }
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) stop();
+});
+navigate('learn');
+restoreLink();
+</script></body></html>

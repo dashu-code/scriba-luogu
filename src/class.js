@@ -27,6 +27,11 @@ const data = () => scenes[scene].values;
 const maxStep = () => data().length - 1;
 function navigate(route) {
   stop();
+  if (view === 'board' && route !== 'board' && location.hash === '#community') {
+    const url = new URL(location.href);
+    url.hash = route === 'learn' ? new URL(replayLink(data(), step)).hash : '';
+    history.replaceState(null, '', url);
+  }
   view = route;
   $('learn').hidden = route !== 'learn';
   $('other').hidden = route === 'learn';
@@ -35,6 +40,7 @@ function navigate(route) {
   if (route === 'learn') render();
   else if (route === 'quiz') showQuiz();
   else if (route === 'audit') audit();
+  else if (route === 'board') showBoard();
   else log();
   window.scrollTo(0, 0);
 }

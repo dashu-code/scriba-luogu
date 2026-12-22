@@ -47,7 +47,7 @@ function inspect(body) {
         throw Error();
       const known = [...maths.scenes, ...lesson.quizzes].some((x) => String(x.values) === String(a));
       summary += ` “${maths.rules[k].name}”会得到 ${c.wrong}，${c.diff ? '能' : '不能'}区分这个误解。${known ? '课堂中已有这组数据。' : ''}`;
-      return { valid: true, example: true, canAdopt: c.diff && !known, summary, original };
+      return { valid: true, example: true, distinct: c.diff, canAdopt: c.diff && !known, summary, original };
     }
     return { valid: true, summary, original };
   } catch {
@@ -101,7 +101,8 @@ function decide(body, answer) {
   const status = { adopt: '建议采纳', clarify: '建议补充', manual: '待人工复核' }[decision];
   const tag = `<!-- scriba-v1 ${hashText(body)} ${model} ${topic} ${decision} -->`;
   const text = [
-    tag,
+    // Preserve novelty at review time: the accepted lesson can already contain this example.
+    facts.canAdopt ? tag + '\n<!-- scriba-new-example-v1 -->' : tag,
     `### Scriba 教学初审 · ${status}`,
     `**程序复算**　${facts.summary}`,
     model === 'none'

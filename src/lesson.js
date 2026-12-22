@@ -22,7 +22,7 @@ const guide = [
   ],
   [
     '遇到 −1，就应该断开吗？',
-    '别急着断。前一段有 3，加上 −1 还剩 2。如果下一项是 2，带着这份积累能凑到 4；如果断开，就只能从 2 重新开始。',
+    '绿色必须选到第 4 项，所以取第 3–4 项，3 − 1 = 2。橙色可以提前结束，只拿第 3 项就有 3。把绿色的 2 留到下一步，再接上 2 就能得到 4。',
   ],
   [
     '刚刚留下的 2 有什么用？',
@@ -146,7 +146,7 @@ function evaluate(entry, history) {
 function addExample(db, entry) {
   const t = evaluate(entry, db.examples);
   if (db.examples.some((x) => x.k === t.k && String(t.a) === String(x.a)))
-    throw Error('这个例子和误解已对照过，请到贡献记录查看。');
+    throw Error('这个例子和误解已对照过，请到本机记录查看。');
   if (db.examples.length >= 60) throw Error('演示记录已满。可在帮助中重置。');
   db.examples.push(t);
   return t;
