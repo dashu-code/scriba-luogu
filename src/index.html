@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Scriba · 最大子段和 | 读懂 P1115</title><style>/* STYLES */</style></head>
+<body>
+<header class="mast"><div class="wrap mastin">
+ <div class="brand"><i aria-hidden="true">S</i>Scriba<span>洛谷精讲</span></div>
+ <nav aria-label="栏目">
+  <button data-act="learn"><i data-ic="panel"></i>读题与推演</button>
+  <button data-act="quiz"><i data-ic="pen"></i>换数自测</button>
+  <button data-act="audit"><i data-ic="scan"></i>教学评审</button>
+  <button data-act="log"><i data-ic="book"></i>贡献记录</button>
+ </nav>
+ <div class="righttools"><button class="link together" data-act="join"><i data-ic="user"></i>参与共建</button><button class="iconbtn" data-act="help" aria-label="帮助与重置"><i data-ic="help"></i></button></div>
+</div></header>
+<main class="wrap">
+<section id="learn">
+ <div class="intro"><div class="heading"><h1><span>P1115</span> 最大子段和</h1><span class="level"><i></i>普及−</span><span class="topic">线性 DP</span></div><a href="https://www.luogu.com.cn/problem/P1115" target="_blank" rel="noopener noreferrer">洛谷原题 ↗</a></div>
+ <section class="paper task"><div>
+  <h2>给你 n 个整数，选出其中<span>连续、非空</span>的一段。最大的和是多少？</h2>
+  <p><b>输入</b>第一行是长度 n，第二行按顺序给出 n 个整数。</p>
+  <p><b>输出</b>一行一个整数，表示最大和。只要和，不用输出位置。</p>
+  <p><b>范围</b>1 ≤ n ≤ 200 000，−10 000 ≤ a<sub>i</sub> ≤ 10 000。<small>40% 的数据 n ≤ 2 000。</small></p><p><b>限制</b>时间 1 秒，内存 128 MB。</p>
+ </div><div class="official"><div class="iomatrix"><div><small>原题输入</small><pre>7
+2 -4 3 -1 2 -4 3</pre></div><div><small>输出</small><pre>4</pre></div></div>
+ <p>选第 3 到 5 项：<b>3 − 1 + 2 = 4</b>。不能跳过中间的 −1，只把 3 和 2 加起来。</p></div></section>
+ <div class="bar"><div class="seg" id="picks" aria-label="选择样例"></div><button class="link" data-act="custom"><i data-ic="pen"></i>自己换一组数</button></div>
+ <div class="grid" id="lessonGrid">
+  <div class="lessoncol">
+   <section class="paper visual" id="visual">
+    <div class="row pad"><h2><i data-ic="diagram"></i><span id="scene"></span></h2><button class="link" data-act="restart"><i data-ic="reset"></i>从头演示</button></div>
+    <div class="stage" id="stage"></div>
+    <div class="controls"><button class="iconbtn" aria-label="上一步" data-act="prev"><i data-ic="prev"></i></button><button class="play" data-act="play" aria-label="播放"></button><button class="iconbtn" aria-label="下一步" data-act="next"><i data-ic="next"></i></button><input id="scrub" type="range" min="1" max="7" value="4" aria-label="推演步骤"><output id="pos"></output><button data-act="rate" class="speed">1×</button></div>
+   </section>
+   <section class="paper codecard"><div class="row pad"><h2><i data-ic="code"></i>对应代码</h2><button class="link" data-act="fullcode">完整 C++ 代码 <i data-ic="right"></i></button></div><div id="code"></div><div id="hint"></div></section>
+  </div>
+  <aside>
+   <section class="paper reasoning"><div id="why" aria-live="polite"></div><div class="whyfoot"><button class="link" data-act="feedback"><i data-ic="flag"></i>这一步没看懂</button><button class="link" data-act="derive">为什么只比两种？<i data-ic="right"></i></button></div></section>
+   <section class="paper wrong"><div id="pitfall"></div><button data-act="quiz" class="btn primary">换组数，试试自己会不会 <i data-ic="right"></i></button></section>
+  </aside>
+ </div>
+ <section class="paper more"><h2><i data-ic="bulb"></i>从题目到算法</h2>
+ <details id="scale"><summary>为什么不试完每一段？</summary><p>第一个数开头有 n 种结尾，第二个数开头有 n − 1 种，依次相加，共 n(n + 1) / 2 段。n = 200 000 时就有 20 000 100 000 段。即使用前缀和让每段只算一次，仍要比较两百多亿次。</p><p>换个问题：每读入一个数，只求“以它结尾的最好一段”。所有段都必然有一个结尾，所以把每一步得到的最大值再取最大，就不会漏掉答案。</p></details>
+ <details id="proof"><summary>为什么不必记住以前所有的起点？</summary><div id="argument"></div></details>
+ <details><summary>两个变量怎么初始化？需要多少时间和空间？</summary><p>先读第一个数，同时赋给 cur 和 best。若把 best 初始化成 0，一个全负的数列会让程序偷偷选择空段。只有一项时，循环不执行，直接输出第一项，正好符合题意。</p><p>完整代码边读边算，每个数只处理一次，时间 O(n)，额外空间 O(1)。为方便观察，动画另外保存了每一步的状态。</p></details>
+ </section>
+</section>
+<section id="other" hidden></section>
+<footer><span id="local">草稿仅存本机</span><span>根据洛谷 P1115 改写 · 非官方开源教学项目 · <a href="https://github.com/dashu-code/scriba-luogu" target="_blank" rel="noopener noreferrer">GitHub 源码 ↗</a></span><button class="link" data-act="help">说明与重置</button></footer>
+</main><dialog id="dialog" aria-labelledby="dialogTitle"></dialog><div id="toast" hidden role="status"></div>
+<script>/* SCRIPTS */</script></body></html>

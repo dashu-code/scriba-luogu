@@ -1,0 +1,32 @@
+'use strict';
+const fs = require('node:fs');
+const path = require('node:path');
+const read = (name) => fs.readFileSync(path.join(__dirname, 'src', name), 'utf8').replace(/\r\n/g, '\n');
+const content = { ...JSON.parse(read('lesson.json')), cpp: read('P1115.cpp') };
+const scripts = [
+  "'use strict';",
+  `const lesson=${JSON.stringify(content).replace(/</g, '\\u003c')};`,
+  read('trace.js'),
+  read('lesson.js'),
+  '// START UI',
+  read('kit.js'),
+  read('class.js'),
+  read('community.js'),
+  read('panel.js'),
+].join('\n');
+const styles = ['theme.css', 'class.css'].map(read).join('\n');
+const html = read('index.html')
+  .replace('/* STYLES */', () => styles)
+  .replace('/* SCRIPTS */', () => scripts);
+if (!html.includes(scripts) || !html.includes(styles) || /<\/script/i.test(scripts))
+  throw Error('模板或脚本标记有误');
+require('node:vm').createScript(scripts);
+const dest = path.join(__dirname, 'docs', 'index.html');
+if (process.argv.includes('--check')) {
+  if (fs.readFileSync(dest, 'utf8').replace(/\r\n/g, '\n') !== html)
+    throw Error('请执行 node build.cjs 更新 docs/index.html');
+} else {
+  fs.mkdirSync(path.dirname(dest), { recursive: true });
+  fs.writeFileSync(dest, html);
+}
+console.log('OK: docs/index.html');
