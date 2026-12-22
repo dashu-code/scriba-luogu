@@ -29,7 +29,7 @@ jobs:
         continue-on-error: true
         with:
           path: ${{ runner.temp }}/scriba-weights
-          key: qwen25-15b-183715c4-llama-b8500
+          key: qwen3-4b-85e4a5b7-llama-b8500
       - id: model
         continue-on-error: true
         timeout-minutes: 6

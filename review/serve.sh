@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 # Download pinned public weights and binary. Never run anything until its checksum matches.
-model=183715c435899236895da3869489cc30ac241476b4971a20285b1a462818a5b4
+model=85e4a5b7b8ef0e48af0e8658f5aaab9c2324c76c1641493f4d1e25fce54b18b9
 binary=f143ec751cc9cb5b2276305dd7264d02d95cb8f825e1b914a18d8cc08f1a0039
 mkdir -p "$RUNNER_TEMP/scriba-weights"
 cd "$RUNNER_TEMP/scriba-weights"
@@ -12,7 +12,7 @@ get() {
   fi
 }
 get "$binary" llama.tar.gz 'https://github.com/ggml-org/llama.cpp/releases/download/b8500/llama-b8500-bin-ubuntu-x64.tar.gz'
-get "$model" qwen.gguf "https://registry.ollama.ai/v2/library/qwen2.5/blobs/sha256:$model"
+get "$model" qwen.gguf "https://registry.ollama.ai/v2/library/qwen3/blobs/sha256:$model"
 tar -xzf llama.tar.gz -C "$RUNNER_TEMP"
 server=$(find "$RUNNER_TEMP" -name llama-server -type f -print -quit)
 test -x "$server"

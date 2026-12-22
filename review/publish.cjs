@@ -42,7 +42,7 @@ async function publish() {
   )
     return;
   const [model, topic, decision] = (process.env.JUDGMENT || '').split(':');
-  const result = decide(issue.body, model === 'qwen25-15b' ? { topic, decision } : null);
+  const result = decide(issue.body, model === 'qwen3-4b' ? { topic, decision } : null);
   await api('/comments', { body: result.text });
 }
 publish().catch((e) => {
