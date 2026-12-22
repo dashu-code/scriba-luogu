@@ -78,7 +78,7 @@ const comments = [
       }
     }
     await go('fourth');
-    assert.match(await sel('#why').innerText(), /第 3–4 项/);
+    assert.match(await sel('#why').innerText(), /单取 −1 不如取第 3–4 项.*只取第 3 项就有 3/);
     assert.equal(new URL(p.url()).hash, '#a=2,-4,3,-1,2,-4,3&step=4');
     await go('join');
     await sel('dialog[open] [data-act=board]').click();

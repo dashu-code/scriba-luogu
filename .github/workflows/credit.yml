@@ -16,7 +16,9 @@ jobs:
       - run: node build.cjs --check && node test/verify.cjs && node review/rubric/check.cjs && node test/review.cjs && node test/credit.cjs
   credit:
     needs: check
-    if: github.repository == 'dashu-code/scriba-luogu' && contains(github.event.head_commit.message, 'Scriba-Accept: #')
+    if: >-
+      github.repository == 'dashu-code/scriba-luogu' &&
+      contains(github.event.head_commit.message, 'Scriba-Accept: #')
     runs-on: ubuntu-24.04
     permissions:
       contents: read
