@@ -1,0 +1,56 @@
+name: 教学反馈初审
+on:
+  issues:
+    types: [opened]
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: scriba-review-${{ github.event.issue.number || 'demo' }}
+  cancel-in-progress: false
+jobs:
+  assess:
+    if: >-
+      github.repository == 'dashu-code/scriba-luogu' && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+      (github.event.issue.user.type == 'User' && github.event.issue.body &&
+      (startsWith(github.event.issue.title, '[P1115]') || startsWith(github.event.issue.title, '[教学反馈] P1115'))))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 9
+    permissions:
+      contents: read
+    outputs:
+      judgment: ${{ steps.grade.outputs.judgment }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: node review/rubric/check.cjs && node test/review.cjs
+      - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/scriba-weights
+          key: qwen25-15b-183715c4-llama-b8500
+      - id: model
+        continue-on-error: true
+        timeout-minutes: 6
+        run: bash review/serve.sh
+      - id: grade
+        run: node review/judge.cjs
+        env:
+          MODEL_READY: ${{ steps.model.outputs.ready }}
+  respond:
+    needs: assess
+    if: github.event_name == 'issues' && needs.assess.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: node review/publish.cjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          JUDGMENT: ${{ needs.assess.outputs.judgment }}
