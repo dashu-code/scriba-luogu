@@ -101,3 +101,50 @@ assert.deepEqual(
 db.examples[0].points = 500;
 assert.equal(c.restore(db).examples[0].points, 0);
 console.log('PASS: lesson comparisons and scoring');
+const archive = c.restore();
+for (const [k, a] of [
+  [0, [2, -3, 2, 2]],
+  [0, [5, -2, 4, -9, 6]],
+  [0, [7, -1, 5]],
+  [1, [-8, -3, -7]],
+  [2, [-2, 4, -1, 3, -5]],
+]) {
+  c.addExample(archive, { k, a });
+}
+assert.throws(() => c.addExample(archive, { k: 0, a: [5, -2, 4, -9, 6] }), /已对照/);
+const stored = c.restore(JSON.parse(JSON.stringify(archive)));
+assert.deepEqual(
+  Array.from(stored.examples, (t) => t.points),
+  [0, 3, 0, 3, 3],
+);
+assert.equal(
+  stored.examples.reduce((n, t) => n + t.points, 0),
+  9,
+);
+assert.equal(stored.examples[0].status, 'weak');
+assert.equal(stored.examples[2].status, 'covered');
+assert.equal(c.lesson.old.frames.length, 4);
+assert.match(c.lesson.old.frames[1][1], /−3/);
+assert.equal(c.restore({ examples: [{}, ...archive.examples] }).examples.length, 5);
+assert.equal(c.normalizePid('　３３７２　'), 'P3372');
+assert.equal(c.normalizePid('https://www.luogu.com.cn/problem/P3372?lang=zh-CN#x'), 'P3372');
+assert.equal(c.normalizePid('cf123a'), 'CF123A');
+assert.equal(c.normalizePid('at_abc123_c'), 'AT_ABC123_C');
+assert.throws(() => c.normalizePid('not a pid'));
+assert.equal(c.normalizePid(' '), '');
+const drafts = c.restore({
+  notes: [
+    { a: [7], step: 1, text: '无效回放' },
+    { a: [7], step: 0, text: '旧草稿' },
+    { pid: '', text: '网站' },
+  ],
+});
+assert.deepEqual(
+  Array.from(drafts.notes, (t) => t.pid),
+  ['P1115', ''],
+);
+assert.throws(() => c.addNote(drafts, { pid: '', text: '网站' }), /相同反馈/);
+assert.throws(() => c.addNote(drafts, { pid: '', text: '空题号不能带回放', step: 0 }), /无效/);
+console.log(
+  'PASS: archived exercises, duplicate detection, recomputed scores, old drafts and subject validation',
+);

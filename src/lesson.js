@@ -2,7 +2,7 @@ const warm = lesson.old.frames.map(([row]) => Number(row[0].replace('−', '-'))
 const official = lesson.reference.sample;
 const scenes = [
   { title: '原题样例', values: official, start: 3 },
-  { title: '四数热身', values: warm, start: 1 },
+  { title: '历史回放', values: warm, start: 1, archive: true },
   { title: '全是负数', values: [-4, -2, -7, -3], start: 1 },
   { title: '两种选法打平', values: [3, -3, 4, -1, 1], start: 2 },
   { title: '最佳段在中间', values: [-2, 4, -1, 3, -5], start: 4 },
@@ -127,12 +127,7 @@ const categories = [
   '动画与代码对不上',
   '其他学习障碍',
 ];
-const fixes = [
-  ['读题', '补全一般任务、输入输出、数据规模，并解释 20 万项为什么不能逐段试。'],
-  ['举例', '原题样例必须保留 −1 才能得到 4；旧例保留为热身。'],
-  ['推导', '固定右端点，证明为何只比较两项，再分别追踪 cur 与 best。'],
-];
-// The review lab is a local replay against the original lesson, not a claim of live AI review.
+// Retain scoring and verification for previously saved exercises and legacy links only.
 function evaluate(entry, history) {
   if (!Number.isInteger(entry.k) || !rules[entry.k] || !allowed(entry.a))
     throw Error('请选择误解并填写合法数列。');
@@ -151,34 +146,63 @@ function addExample(db, entry) {
   db.examples.push(t);
   return t;
 }
+function normalizePid(value) {
+  const input = String(value ?? '')
+    .normalize('NFKC')
+    .trim();
+  if (!input) return '';
+  const link = /^https?:\/\/(?:www\.)?luogu\.com\.cn\/problem\/([a-z0-9_]+)\/?(?:[?#].*)?$/i.exec(input);
+  const id = (link?.[1] || input).toUpperCase();
+  if (!/^(?:[A-Z]{1,6}_?)?\d[0-9A-Z_]{0,23}$/.test(id) && !/^AT_[A-Z0-9_]{2,28}$/.test(id))
+    throw Error('请填题号或洛谷原题链接；不针对某道题可以留空。');
+  return /^\d+$/.test(id) ? 'P' + id : id;
+}
 function addNote(db, t) {
-  if (
-    !Number.isInteger(t.kind) ||
-    !categories[t.kind] ||
-    !allowed(t.a) ||
-    !Number.isInteger(t.step) ||
-    t.step < 0 ||
-    t.step >= t.a.length ||
-    typeof t.text !== 'string' ||
-    !t.text.trim() ||
-    t.text.length > 260
-  )
-    throw Error('请写出具体卡在哪一步。');
+  // Older drafts always had a P1115 array, step and category but no pid.
+  const pid = normalizePid(t.pid ?? (t.a ? 'P1115' : ''));
+  if (typeof t.text !== 'string' || !t.text.trim() || t.text.length > 500)
+    throw Error('请写出你的问题或建议。');
+  const entry = { pid, text: t.text.trim() };
+  if (t.kind != null && Number.isInteger(t.kind) && categories[t.kind]) entry.kind = t.kind;
+  if (t.step != null) {
+    if (!pid || !Number.isInteger(t.step) || t.step < 0) throw Error('无效的回放。');
+    if (pid === 'P1115') {
+      if (!allowed(t.a) || t.step >= t.a.length) throw Error('无效的数列或回放步骤。');
+      entry.a = t.a;
+    } else if (t.a || t.step >= lessonLength(pid)) throw Error('这道题没有对应步骤。');
+    entry.step = t.step;
+  }
   if (
     db.notes.some(
       (x) =>
-        x.kind === t.kind && String(x.a) === String(t.a) && x.step === t.step && x.text === t.text.trim(),
+        x.pid === pid &&
+        x.kind === entry.kind &&
+        x.step === entry.step &&
+        String(x.a) === String(entry.a) &&
+        x.text === entry.text,
     )
   )
-    throw Error('相同反馈已记录。');
-  if (db.notes.length >= 60) throw Error('演示记录已满。可在帮助中重置。');
-  db.notes.push({ kind: t.kind, step: t.step, a: t.a, text: t.text.trim() });
+    throw Error('相同反馈已记录，请到本机记录查看。');
+  if (db.notes.length >= 60) throw Error('草稿已满。请先备份，再到帮助中重置。');
+  db.notes.push(entry);
 }
 function restore(saved = {}) {
   const db = { examples: [], notes: [], answers: [null, null] };
-  for (const x of saved.examples || []) addExample(db, x);
-  for (const x of saved.notes || []) addNote(db, x);
-  if (Array.isArray(saved.answers))
+  for (const x of Array.isArray(saved?.examples) ? saved.examples : []) {
+    try {
+      addExample(db, x);
+    } catch {
+      /* Skip malformed legacy exercises individually. */
+    }
+  }
+  for (const x of Array.isArray(saved?.notes) ? saved.notes : []) {
+    try {
+      addNote(db, x);
+    } catch {
+      /* A stale record must not hide the other drafts. */
+    }
+  }
+  if (Array.isArray(saved?.answers))
     db.answers = lesson.quizzes.map((q, i) =>
       q.options.some((o) => o.value === saved.answers[i]) ? saved.answers[i] : null,
     );

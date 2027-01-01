@@ -1,17 +1,27 @@
-const key = 'scriba.teaching.p1115.2';
+const key = 'scriba.library.1';
+const legacyKey = 'scriba.teaching.p1115.2';
 let db = restore(),
   memoryOnly = false,
   scene = 0,
   step = 3,
-  view = 'learn',
+  view = 'catalog',
   interval = 0,
   speed = 1,
   quiz = 0;
-try {
-  db = restore(JSON.parse(localStorage.getItem(key) || '{}'));
-} catch {
-  memoryOnly = true;
-  $('local').textContent = '临时模式，不保存';
+function loadSaved() {
+  try {
+    const raw = localStorage.getItem(key) ?? localStorage.getItem(legacyKey);
+    if (raw) {
+      try {
+        db = restore(JSON.parse(raw));
+      } catch {
+        toast('本机记录无法读取。');
+      }
+    }
+  } catch {
+    memoryOnly = true;
+    $('local').textContent = '临时模式，不保存';
+  }
 }
 function save() {
   if (memoryOnly) return;
@@ -25,25 +35,6 @@ function save() {
 }
 const data = () => scenes[scene].values;
 const maxStep = () => data().length - 1;
-function navigate(route) {
-  stop();
-  if (view === 'board' && route !== 'board' && location.hash === '#community') {
-    const url = new URL(location.href);
-    url.hash = route === 'learn' ? new URL(replayLink(data(), step)).hash : '';
-    history.replaceState(null, '', url);
-  }
-  view = route;
-  $('learn').hidden = route !== 'learn';
-  $('other').hidden = route === 'learn';
-  for (const b of document.querySelectorAll('nav button'))
-    b.setAttribute('aria-current', b.dataset.act === view ? 'page' : 'false');
-  if (route === 'learn') render();
-  else if (route === 'quiz') showQuiz();
-  else if (route === 'audit') audit();
-  else if (route === 'board') showBoard();
-  else log();
-  window.scrollTo(0, 0);
-}
 function openScene(j, pos = scenes[j].start, focus = false) {
   stop();
   scene = j;
@@ -84,7 +75,7 @@ function openArray(a) {
   scenes[5] = { title: '自选数列', values: a, start: 0 };
   openScene(5, 0, true);
 }
-const arrayField = (value = '4 −2 5 −10 2') =>
+const arrayField = (value = '') =>
   `<label class="field">输入数列<input name="array" maxlength="60" required autocomplete="off" value="${esc(value)}"></label><small>动画最多 8 项，每项 −99 到 99。只填数列，不填 n。这是演示限制，不是题目限制。</small>`;
 function custom() {
   modal('换一组数据推演', arrayField(), '开始推演', (f) => {
@@ -94,6 +85,7 @@ function custom() {
   });
 }
 function render() {
+  act('rate').textContent = speed + '×';
   const a = data(),
     n = a.length,
     i = step,
@@ -101,9 +93,11 @@ function render() {
     d = dp[i],
     last = i === n - 1;
   const prev = dp[i - 1];
-  if ($('picks').dataset.num !== String(scenes.length)) {
-    $('picks').innerHTML = scenes.map((c, k) => button('case', c.title, '', 'pick', k)).join('');
-    $('picks').dataset.num = scenes.length;
+  if ($('picks').dataset.num !== scenes.length + ':' + scene) {
+    $('picks').innerHTML = scenes
+      .map((c, k) => (c.archive && k !== scene ? '' : button('case', c.title, '', 'pick', k)))
+      .join('');
+    $('picks').dataset.num = scenes.length + ':' + scene;
   }
   for (const b of $('picks').children) b.setAttribute('aria-pressed', Number(b.dataset.no) === scene);
   $('scene').textContent = `${scenes[scene].title} · 第 ${i + 1} 步`;
@@ -143,11 +137,7 @@ function render() {
     .join('');
   $('hint').innerHTML =
     `${ic('bulb')}<span>${!i ? '已读入第一项，让 cur 和 best 都等于它。' : `cur = ${fmt(d.end)}。拿它和旧纪录 ${fmt(prev.best)} 比，${d.end > prev.best ? '刷新为 ' + fmt(d.best) : '仍保留 ' + fmt(d.best)}。`}${last ? ' 最后输出 best。' : ''}</span>`;
-  let which = a.every((x) => x < 0) ? 1 : scene === 4 ? 2 : 0;
-  const r = contrast(a, which);
-  $('pitfall').innerHTML =
-    `<div class="row"><h3>换个做法会怎样？</h3>${button('audit', '看评审 →', '', 'link')}</div><p>如果${rules[which].name}，${r.diff ? '这组数会算错。' : '这组数恰好也能过，不能据此认定方法正确。'}</p>
- <div class="versus"><div><small>错误方法</small><b>${fmt(r.wrong)}</b></div><span>${r.diff ? '≠' : '='}</span><div><small>正确答案</small><b>${fmt(r.correct)}</b></div></div>`;
+  if (view === 'learn') syncStudyLink();
 }
 function derive() {
   modal(
@@ -185,7 +175,7 @@ async function copy() {
   }
 }
 const topbar = (title, subtitle) =>
-  `<div class="intro"><div><h1>${title}</h1><p>${subtitle}</p></div>${button('learn', '回到精讲', 'left')}</div>`;
+  `<div class="intro"><div><h1>${title}</h1><p>${subtitle}</p></div>${backButton()}</div>`;
 function showQuiz() {
   const q = lesson.quizzes[quiz],
     chosen = q.options.find((x) => x.value === db.answers[quiz]),

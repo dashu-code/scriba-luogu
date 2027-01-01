@@ -9,14 +9,17 @@ const scripts = [
   read('trace.js'),
   read('lesson.js'),
   '// START UI',
+  `const library=${JSON.stringify(JSON.parse(read('library.json'))).replace(/</g, '\\u003c')};`,
+  read('diagrams.js'),
   read('kit.js'),
   read('class.js'),
   read('community.js'),
   read('credits.js'),
   read('board.js'),
+  read('library.js'),
   read('panel.js'),
 ].join('\n');
-const styles = ['theme.css', 'class.css', 'board.css'].map(read).join('\n');
+const styles = ['theme.css', 'class.css', 'board.css', 'library.css'].map(read).join('\n');
 const html = read('index.html')
   .replace('/* STYLES */', () => styles)
   .replace('/* SCRIPTS */', () => scripts);

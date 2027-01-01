@@ -65,7 +65,7 @@ function tally(issues, comments) {
         (t) =>
           t && t.number === n && t.uid === u.id && Boolean(issue.pull_request) === (t.kind === 'patch'),
       );
-    if (!item && !vote && !/^\[(P1115|教学反馈|教学建议)\]/.test(issue.title)) continue;
+    if (!item && !vote && !/^\[(P1115|教学反馈|教学建议|题库反馈|网站反馈)\]/.test(issue.title)) continue;
     const points = item && u.id !== ownerUid ? publicPoints[item.kind] : 0;
     if (points) {
       const person = people.get(u.id) || { id: u.id, login: u.login, points: 0, count: 0 };
@@ -79,6 +79,7 @@ function tally(issues, comments) {
       points,
       item,
       vote,
+      manual: !/^\[(?:P1115\]|教学反馈\] P1115(?:\s|$))/.test(issue.title),
       closed: issue.state === 'closed',
       title: String(issue.title).slice(0, 120),
     });

@@ -88,3 +88,20 @@ assert.equal(table.rows.at(-1).points, 0);
 console.log(
   'PASS: accepted changes, PR merge proof, stale reviews, contributor IDs, duplicates, owner exclusion, non-bot comments',
 );
+const manual = [
+  { ...issue(8, bob, '界面建议'), title: '[网站反馈] 题库', state: 'open' },
+  { ...issue(9, alice, '动画建议'), title: '[题库反馈] P1048', state: 'open' },
+];
+const pending = tally([...manual, note], []);
+assert.deepEqual(
+  pending.rows.map((x) => [x.number, x.manual, x.points]),
+  [
+    [9, true, 0],
+    [8, true, 0],
+    [3, false, 0],
+  ],
+);
+assert.equal(pending.people.length, 0);
+for (const item of manual) assert.throws(() => issueReceipt(release(item.number), item, []), /缺少/);
+assert.doesNotMatch(notes.at(-1).body, /P1115 精讲/);
+console.log('PASS: site and library feedback display without a fabricated review or score');

@@ -12,8 +12,6 @@ const communityTabs = [
 ];
 function openBoard(tab = 'feed') {
   activeTab = tab;
-  if (location.protocol !== 'file:' && location.hash !== '#community')
-    history.replaceState(null, '', '#community');
   navigate('board');
 }
 async function loadPublic() {
@@ -61,8 +59,7 @@ async function loadPublic() {
 }
 function feedHTML() {
   const rows = publicData.rows;
-  if (!rows.length)
-    return '<div class="boardempty">还没有公开的课堂反馈。试着说说你最想补讲的那一步。</div>';
+  if (!rows.length) return '<div class="boardempty">暂无公开反馈。</div>';
   return rows
     .map((r) => {
       const item = r.item,
@@ -71,9 +68,13 @@ function feedHTML() {
         url = issueURL(r.number);
       const verdict = v
         ? `${v.model === 'none' ? '人工复核' : 'AI 初审 · ' + topicLabels[v.topic]} · ${{ adopt: '建议采纳', clarify: '建议补充', manual: '待复核' }[v.decision]}`
-        : '等待评审';
+        : r.closed
+          ? '讨论已结束'
+          : r.manual
+            ? '由维护者查看'
+            : '等待初审';
       return `<article class="entry"><div class="row"><span class="byline">#${r.number}　${esc(r.login)}</span>${badge(item ? 'fixed' : r.closed ? 'draft' : 'manual', item ? '已收录' : r.closed ? '已关闭' : '讨论中')}</div>
-  <h3><a href="${url}" target="_blank" rel="noopener noreferrer">${title} ↗</a></h3><div class="meta">${v ? publicLink(url + '#issuecomment-' + v.id, verdict) : esc(verdict)}${item ? publicLink(repo + '/commit/' + item.sha, '版本 ' + item.sha.slice(0, 7)) : ''}${item ? `<b>${r.points ? '+' + r.points + ' 分' : '维护者 · 不计分'}</b>` : ''}</div></article>`;
+  <h3><a href="${url}" target="_blank" rel="noopener noreferrer">${title} ↗</a></h3><div class="meta">${v ? publicLink(url + '#issuecomment-' + v.id, verdict) : item ? '维护者已确认' : esc(verdict)}${item ? publicLink(repo + '/commit/' + item.sha, '版本 ' + item.sha.slice(0, 7)) : ''}${item ? `<b>${r.points ? '+' + r.points + ' 分' : '维护者 · 不计分'}</b>` : ''}</div></article>`;
     })
     .join('');
 }
@@ -88,13 +89,13 @@ function rankHTML() {
               `<div class="rankline"><b>${i + 1}</b><span>${publicLink('https://github.com/' + p.login, p.login)}</span><small>收录 ${p.count} 条</small><strong>${p.points} 分</strong></div>`,
           )
           .join('')
-      : `<div class="boardempty">${ic('medal')}<h3>还没有同学上榜</h3><p>试试在「教学评审」补一组能区分错误方法的数。</p>${button('audit', '试着补个例子', 'layers', 'btn outline')}</div>`)
+      : `<div class="boardempty">${ic('medal')}<h3>还没有同学上榜</h3><p>正式收录的贡献会显示在这里。</p></div>`)
   );
 }
 function versionsHTML() {
   const prev =
     '别急着断。前一段有 3，加上 −1 还剩 2。如果下一项是 2，带着这份积累能凑到 4；如果断开，就只能从 2 重新开始。';
-  return `<section class="change"><div class="row"><h3>第 4 步 · 两条色带为什么分开了？</h3>${publicLink(issueURL(2), '改进 #2')}</div>
+  return `<section class="change"><div class="row"><h3>P1115 · 第 4 步，两条色带为什么分开了？</h3>${publicLink(issueURL(2), '改进 #2')}</div>
  <div class="revision"><b>原讲解 · v1</b><p>${esc(prev)}</p></div>
  <div class="revision new"><b>修订后 · v2</b><p>${esc(guide[3][1])}</p></div>
  <div class="actions">${button('fourth', '回到第 4 步', 'diagram', 'btn primary')}<a class="btn outline" href="${site}history/v1.html#a=2,-4,3,-1,2,-4,3&step=4" target="_blank" rel="noopener noreferrer">打开旧版动画 ↗</a></div>
@@ -110,15 +111,15 @@ function renderBoard() {
       : ''
     : versionsHTML();
   $('other').innerHTML =
-    topbar('共建课堂', '从一条学习疑问，追踪到一次讲解修改。') +
+    topbar('共建课堂', '查看题目反馈、网站建议和已收录的修改。') +
     `<div class="boardgrid"><section class="paper pane">
  <div class="paneltop"><div class="seg">${communityTabs.map(([id, name], i) => `<button class="pick" data-act="switchBoard" data-no="${i}" aria-pressed="${activeTab === id}">${name}</button>`).join('')}</div>${live ? `<button data-act="refresh" class="link" ${loading ? 'disabled' : ''}>${ic('reset')}刷新</button>` : ''}</div>
  ${live ? `<div class="boardstatus" role="status">${loading ? '正在读取 GitHub 公开记录…' : boardError || (publicData ? `GitHub · ${esc(publicData.time)} 读取` : '仅在联网后读取公开记录。')} ${boardError ? publicLink(repo + '/issues', '直接去 GitHub') : ''}</div>` : ''}
  ${main}</section>
- <div class="boardrail"><section class="paper pane"><h2>${ic('user')}怎么参与</h2><p>在卡住的那一步写下疑问，登录 GitHub 确认发帖。评审和贡献都认发帖的账号，无需另建账户。</p>
- ${button('toFeedback', '提学习反馈', 'pen', 'btn primary')}<div class="sharebar">${publicLink(repo + '/issues/1', '新手讨论区')}${button('log', '本机草稿', 'book', 'link')}</div></section>
+ <div class="boardrail"><section class="paper pane"><h2>${ic('user')}怎么参与</h2><p>可以反馈任何一道题，也可以提网站建议。公开发帖使用 GitHub 账号，无需另行注册。</p>
+ ${button('toFeedback', '写反馈', 'pen', 'btn primary')}<div class="sharebar">${publicLink(repo + '/issues/1', '新手讨论区')}${button('log', '本机草稿', 'book', 'link')}</div></section>
  <section class="paper pane"><h2>${ic('medal')}收录后才记分</h2><div class="pointlist"><div>指出学习卡点<b>+2</b></div><div>补充有效反例<b>+3</b></div><div>提交教学补丁<b>+5</b></div></div>
- <p>AI 初审只给建议。维护者确认收录并发布后，由程序记分。同一条贡献只记一次。本机练习分不计入公开排名。</p>${publicLink(repo + '/blob/main/CONTRIBUTING.md', '评审与复核规则')}</section></div></div>`;
+ <p>目前只给有初审记录的 P1115 反馈和合入的教学补丁记分。须经维护者确认并发布，每条只计一次。其他反馈由维护者查看。</p>${publicLink(repo + '/blob/main/CONTRIBUTING.md', '评审与复核规则')}</section></div></div>`;
 }
 function showBoard() {
   renderBoard();

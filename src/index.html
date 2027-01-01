@@ -1,21 +1,22 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://api.github.com; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
-<title>Scriba · 最大子段和 | 读懂 P1115</title><style>/* STYLES */</style></head>
+<title>洛谷可视化 · Scriba</title><style>/* STYLES */</style></head>
 <body>
 <header class="mast"><div class="wrap mastin">
- <div class="brand"><i aria-hidden="true">S</i>Scriba<span>洛谷精讲</span></div>
+ <button type="button" class="brand" data-act="catalog" aria-label="Scriba 返回题库"><i aria-hidden="true">S</i>Scriba<span>洛谷可视化</span></button>
  <nav aria-label="栏目">
-  <button data-act="learn"><i data-ic="panel"></i>读题与推演</button>
-  <button data-act="quiz"><i data-ic="pen"></i>换数自测</button>
-  <button data-act="audit"><i data-ic="scan"></i>教学评审</button>
+  <button data-act="catalog"><i data-ic="layers"></i>题库</button>
   <button data-act="log"><i data-ic="book"></i>本机记录</button>
   <button data-act="board"><i data-ic="medal"></i>共建榜</button>
+  <button data-act="toFeedback"><i data-ic="pen"></i>提反馈</button>
  </nav>
  <div class="righttools"><button class="link together" data-act="join"><i data-ic="user"></i>参与共建</button><button class="iconbtn" data-act="help" aria-label="帮助与重置"><i data-ic="help"></i></button></div>
 </div></header>
 <main class="wrap">
-<section id="learn">
+<section id="catalog" aria-label="洛谷题库"></section>
+<section id="learn" hidden>
+ <div class="crumbs"><button class="link" data-act="catalog"><i data-ic="left"></i>返回题库</button><button class="link" data-act="quiz"><i data-ic="pen"></i>换数自测</button></div>
  <div class="intro"><div class="heading"><h1><span>P1115</span> 最大子段和</h1><span class="level"><i></i>普及−</span><span class="topic">线性 DP</span></div><a href="https://www.luogu.com.cn/problem/P1115" target="_blank" rel="noopener noreferrer">洛谷原题 ↗</a></div>
  <section class="paper task"><div>
   <h2>给你 n 个整数，选出其中<span>连续、非空</span>的一段。最大的和是多少？</h2>
@@ -37,7 +38,7 @@
   </div>
   <aside>
    <section class="paper reasoning"><div id="why" aria-live="polite"></div><div class="whyfoot"><button class="link" data-act="feedback"><i data-ic="flag"></i>这一步没看懂</button><button class="link" data-act="derive">为什么只比两种？<i data-ic="right"></i></button></div></section>
-   <section class="paper wrong"><div id="pitfall"></div><button data-act="quiz" class="btn primary">换组数，试试自己会不会 <i data-ic="right"></i></button></section>
+   <section class="paper wrong"><button data-act="quiz" class="btn primary">换组数，试试自己会不会 <i data-ic="right"></i></button></section>
   </aside>
  </div>
  <section class="paper more"><h2><i data-ic="bulb"></i>从题目到算法</h2>
@@ -47,6 +48,6 @@
  </section>
 </section>
 <section id="other" hidden></section>
-<footer><span id="local">草稿仅存本机</span><span>根据洛谷 P1115 改写 · 非官方开源教学项目 · <a href="https://github.com/dashu-code/scriba-luogu" target="_blank" rel="noopener noreferrer">GitHub 源码 ↗</a></span><button class="link" data-act="help">说明与重置</button></footer>
+<footer><span id="local">草稿仅存本机</span><span>洛谷可视化 · 非官方开源教学项目 · <a href="https://github.com/dashu-code/scriba-luogu" target="_blank" rel="noopener noreferrer">GitHub 源码 ↗</a></span><button class="link" data-act="help">说明与重置</button></footer>
 </main><dialog id="dialog" aria-labelledby="dialogTitle"></dialog><div id="toast" hidden role="status"></div>
 <script>/* SCRIPTS */</script></body></html>

@@ -57,6 +57,7 @@ function playIcon() {
   b.setAttribute('aria-label', interval ? '暂停' : '播放');
 }
 function stop() {
+  pauseReader();
   clearInterval(interval);
   interval = 0;
   playIcon();

@@ -42,17 +42,17 @@ const url = pathToFileURL(path.resolve('../docs/index.html')).href;
       if (ov.length) errs.push([p.viewportSize().width, name, ov]);
     };
     const wides = [1440, 1100, 1024, 885, 851, 850, 775, 681, 680, 520, 420, 390, 375, 360, 320];
+    assert.equal(await sel('#books a').count(), 200);
+    await snap('catalog');
+    await click('#books [data-pid=P1115]');
+    await sel('#scene').waitFor();
+    assert.equal(await txt('#pos'), '4 / 7');
+    assert.equal(await sel('#rule,#lab,#pitfall,[data-act=audit],[data-act=case][data-no="1"]').count(), 0);
     await snap('desktop');
     await size(390);
     await snap('phone');
     await size(1280);
-    await go('audit');
-    await snap('audit');
-    await size(375);
-    await snap('auditPhone');
-    await size(1280);
     if (process.argv.includes('--preview')) return;
-    await go('learn');
     await go('prev');
     assert.match(await txt('#scene'), /第 3 步/);
     await go('next');
@@ -74,7 +74,12 @@ const url = pathToFileURL(path.resolve('../docs/index.html')).href;
     assert.equal(await sel('.source span').count(), 18);
     await go('close');
     for (let i = 0; i < 5; i++) {
-      await go('case', i);
+      if (i === 1) {
+        // Already shared four-number links still work, but the picker no longer advertises this sample.
+        await p.goto(url + '#a=2,-3,2,2&step=2');
+        await p.waitForFunction(() => document.querySelector('#pos').innerText === '2 / 4');
+        assert.match(await txt('#scene'), /历史回放/);
+      } else await go('case', i);
       let n = await sel('.cell').count();
       for (let j = 0; j < n; j++) {
         await go('jump', j);
@@ -84,7 +89,9 @@ const url = pathToFileURL(path.resolve('../docs/index.html')).href;
       }
       assert.equal(await txt('.finalsum b'), ['4', '4', '−2', '4', '6'][i]);
     }
-    console.log('PASS: official + warm-up + 3 edge cases; all frames, controls, code, derivation');
+    console.log(
+      'PASS: official + historical replay + 3 edge cases; all frames, controls, code, derivation',
+    );
     await go('case', 0);
     await go('feedback');
     await sel('[name=text]').fill('  ');
@@ -97,6 +104,8 @@ const url = pathToFileURL(path.resolve('../docs/index.html')).href;
     assert.ok(issue.searchParams.get('body').includes('为什么要留 3？'));
     assert.equal(await sel('#dialog .modalbody b b').count(), 0);
     assert.ok(issue.searchParams.get('body').includes('step=4'));
+    assert.match(issue.searchParams.get('title'), /^\[P1115\]/);
+    assert.match(await txt('dialog .notice'), /先由 AI 初审/);
     await go('close');
     assert.match(await txt('.noterow p'), /<b>/);
     assert.equal(await sel('.noterow p b').count(), 0);
@@ -142,55 +151,81 @@ const url = pathToFileURL(path.resolve('../docs/index.html')).href;
     await go('again');
     assert.equal(await sel('.notice:visible').count(), 0);
     console.log('PASS: tied feedback, custom arrays and both transfer quizzes incl. distractor options');
-    await go('audit');
-    await go('original');
-    assert.match(await txt('.modalbody'), /−3/);
-    await go('close');
-    const test = async (str) => {
-      await sel('#lab input').fill(str);
-      await click('#lab button');
-      return txt('#checkResult');
-    };
-    assert.match(await test('2 -3 2 2'), /不加减分/);
-    assert.match(await test('5 -2 4 -9 6'), /\+3 分/);
-    assert.match(await test('5,-2,4,-9,6'), /已对照/);
-    assert.match(await test('7,-1,5'), /不重复/);
-    for (let k of [1, 2]) {
-      await sel('#rule').selectOption('' + k);
-      assert.match(await txt('#contrast'), /看不出[\s\S]*能区分/);
-      await click('#lab button');
-      assert.match(await txt('#checkResult'), /\+3 分/);
-    }
-    for (const w of wides) {
-      await size(w);
-      await layout('audit');
-    }
     await go('log');
-    await layout('log');
-    await go('shareExample', 1);
-    await layout('share');
-    const feedback = await sel('#draft').inputValue();
-    assert.match(feedback, /5，−2，4，−9，6/);
-    assert.match(feedback, /正确.*7/);
-    await go('close');
+    assert.equal(await sel('.noterow').count(), 1);
+    assert.equal(await sel('details.logbox').count(), 0);
+    await p.reload();
+    assert.match(await txt('.noterow p'), /<b>/);
+    await go('replayNote', 0);
+    assert.match(await txt('#scene'), /原题样例 · 第 4 步/);
     await go('join');
     await layout('join');
     await go('close');
-    assert.equal(await txt('.totals b'), '9');
-    await p.reload();
-    await go('log');
-    assert.equal(await txt('.totals b'), '9');
-    await go('replayExample', 1);
-    assert.equal(await sel('.cell').count(), 5);
-    await go('audit');
-    await go('see', 1);
-    assert.match(await txt('#scene'), /原题样例 · 第 4 步/);
     await go('help');
     await go('reset');
     await click('#form button[type=submit]');
     await go('log');
-    assert.equal(await txt('.totals b'), '0');
-    assert.equal(await sel('.noterow').count(), 0);
+    assert.equal(await sel('.noterow,details.logbox').count(), 0);
+    // Exercise migration in a different, disposable browser profile. Never write the user's profile.
+    const old = await b.newPage({ offline: true });
+    old.setDefaultTimeout(4000);
+    old.on('pageerror', (e) => errs.push(e.message));
+    old.on('request', (r) => {
+      if (r.url().startsWith('http')) errs.push(r.url());
+    });
+    await old.goto(url + '#log');
+    await old.evaluate(() => {
+      localStorage.setItem(
+        'scriba.teaching.p1115.2',
+        JSON.stringify({
+          examples: [
+            { k: 0, a: [2, -3, 2, 2] },
+            { k: 0, a: [5, -2, 4, -9, 6] },
+            { k: 0, a: [7, -1, 5] },
+            { k: 1, a: [-8, -3, -7] },
+            { k: 2, a: [-2, 4, -1, 3, -5] },
+          ],
+          notes: [{ a: [2, -4, 3, -1, 2, -4, 3], step: 3, kind: 1, text: '老草稿原文' }],
+          answers: [7, -3],
+        }),
+      );
+    });
+    await old.reload();
+    assert.equal(await old.locator('details.logbox[open]').count(), 0);
+    assert.equal(await old.locator('.noterow:visible').count(), 1);
+    assert.match(await old.locator('.noterow:visible').innerText(), /P1115[\s\S]*老草稿原文/);
+    assert.deepEqual(await old.evaluate(() => db.answers), [7, -3]);
+    assert.equal(await old.evaluate(() => db.examples.reduce((s, x) => s + x.points, 0)), 9);
+    await old.locator('details.logbox summary').click();
+    assert.equal(await old.locator('details.logbox .noterow:visible').count(), 5);
+    await old.locator('[data-act=shareExample][data-no="1"]').click();
+    const feedback = await old.locator('#draft').inputValue();
+    assert.match(feedback, /5，−2，4，−9，6/);
+    assert.match(feedback, /正确.*7/);
+    for (const w of wides) {
+      await old.setViewportSize({ width: w, height: 912 });
+      assert.equal(
+        await old.evaluate(() =>
+          [
+            document.documentElement,
+            ...document.querySelectorAll('.logbox,.noterow,dialog,.modalbody'),
+          ].some((e) => e.scrollWidth > e.clientWidth + 2),
+        ),
+        false,
+        'legacy layout ' + w,
+      );
+    }
+    await old.locator('dialog [data-act=close]').first().click();
+    await old.locator('[data-act=replayExample][data-no="1"]').click();
+    assert.equal(await old.locator('.cell').count(), 5);
+    await old.locator('[data-act=help]').first().click();
+    await old.locator('[data-act=reset]').click();
+    await old.locator('#form button[type=submit]').click();
+    await old.locator('nav [data-act=log]').click();
+    await old.reload();
+    assert.equal(await old.locator('.noterow,details.logbox').count(), 0);
+    assert.equal(await old.evaluate(() => db.examples.length), 0);
+    await old.close();
     await p.goto(url + '#a=5,-2,4,-9,6&step=3');
     await p.waitForFunction(() => document.querySelector('#pos').innerText === '3 / 5');
     assert.equal(await txt('.finalsum b'), '7');

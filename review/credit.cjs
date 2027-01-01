@@ -38,7 +38,7 @@ function issueReceipt(commit, issue, comments, pr = null) {
   }
   const points = u.id === ownerUid ? 0 : publicPoints[kind];
   const tag = `<!-- scriba-credit-v1 ${n} ${u.id} ${kind} ${commit.sha} -->`;
-  return `${tag}\n### 已收录到 P1115 精讲\n\n[查看改动](https://github.com/${slug}/commit/${commit.sha}) · ${points ? '原提议人的公开贡献 +' + points + ' 分' : '维护者自提，展示流程但不计分'}。同一条贡献只结算一次。\n\n[共建记录与排行榜](https://dashu-code.github.io/scriba-luogu/#community)`;
+  return `${tag}\n### 已收录到 Scriba\n\n[查看改动](https://github.com/${slug}/commit/${commit.sha}) · ${points ? '原提议人的公开贡献 +' + points + ' 分' : '维护者自提，展示流程但不计分'}。同一条贡献只结算一次。\n\n[共建记录与排行榜](https://dashu-code.github.io/scriba-luogu/#community)`;
 }
 async function record() {
   const { GITHUB_SHA: sha, GITHUB_REPOSITORY: repo, GITHUB_REF: ref, GITHUB_TOKEN: token } = process.env;
