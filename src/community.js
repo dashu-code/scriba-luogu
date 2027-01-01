@@ -17,7 +17,7 @@ function join() {
 const subjectName = (pid) =>
   pid ? [pid, byPid.get(pid)?.name].filter(Boolean).join(' ') : '网站与通用建议';
 function noteLink(t) {
-  return t.a ? replayLink(t.a, t.step) : site + readerHash(+t.pid.slice(1), t.step);
+  return t.a ? replayLink(t.a, t.step) : site + readerHash(+t.pid.slice(1), t.step, t.example);
 }
 function shareNote(i) {
   const t = db.notes[i],
@@ -26,6 +26,7 @@ function shareNote(i) {
   const prefix = t.pid === 'P1115' ? '[P1115]' : t.pid ? '[题库反馈]' : '[网站反馈]';
   const lines = [(t.pid ? '题目：' : '反馈对象：') + title];
   if (t.kind != null) lines.push(`类型：${categories[t.kind]}`);
+  if (t.example) lines.push(`棋盘输入：${packages[1002].cases.find((c) => c.key === t.example).input}`);
   if (t.a) lines.push(`数列：${formatArr(t.a)}`);
   if (t.step != null) lines.push(`第 ${t.step + 1} 步：${noteLink(t)}`);
   const summary = t.text.replace(/\s+/g, ' ').slice(0, 44);

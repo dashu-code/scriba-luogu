@@ -3,6 +3,7 @@ const { chromium } = require('playwright-core');
 const assert = require('node:assert/strict');
 const { pathToFileURL } = require('node:url');
 const { rows } = require('../src/library.json');
+const published = require('../src/published.json');
 const base = pathToFileURL(require.resolve('../docs/index.html')).href;
 (async () => {
   const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'msedge' });
@@ -46,10 +47,16 @@ const base = pathToFileURL(require.resolve('../docs/index.html')).href;
     await goto('', '#lookup');
     assert.deepEqual(
       await books.evaluateAll((all) => all.map((e) => e.dataset.pid)),
-      rows.map((r) => 'P' + r.id),
+      published.map((id) => 'P' + id),
     );
     assert.equal(await el('[data-pid=P1115]').count(), 1);
-    assert.equal(await el('#levels i').count(), 8);
+    assert.equal(await el('#levels i').count(), 3);
+    assert.equal(rows.length, 200);
+    assert.equal(await el('#colorGuide i').count(), 8);
+    await click('#colorGuide summary');
+    for (const [i, color] of ['红', '橙', '黄', '绿', '青', '蓝', '紫', '黑'].entries())
+      assert((await el('#colorGuide span').nth(i).innerText()).startsWith(color + '色'));
+    await click('#colorGuide summary');
     assert.equal(await el('#lab,#rule,#pitfall,[data-act=audit]').count(), 0);
     assert.doesNotMatch(await el('body').innerText(), /千问|Qwen|教学评审/);
     for (const w of [1440, 1130, 921, 920, 851, 768, 721, 720, 600, 420, 390, 375, 360, 320]) {
@@ -76,12 +83,17 @@ const base = pathToFileURL(require.resolve('../docs/index.html')).href;
       assert.deepEqual(overlap, [], 'metadata collision at ' + w);
     }
     await resize(1280);
-    for (const [i, n] of [200, 17, 79, 48, 29, 7, 10, 5, 5].entries()) {
+    for (const [i, n] of [
+      [0, 15],
+      [2, 9],
+      [3, 5],
+      [4, 1],
+    ]) {
       await click(`#levels [data-no="${i}"]`);
       assert.equal(await books.count(), n);
     }
     await go('clearFilter');
-    for (const [i, n] of [200, 1, 13, 157, 29].entries()) {
+    for (const [i, n] of [15, 1, 14].entries()) {
       await click(`#kinds [data-no="${i}"]`);
       assert.equal(await books.count(), n);
     }
@@ -137,18 +149,25 @@ const base = pathToFileURL(require.resolve('../docs/index.html')).href;
     await go('catalog');
     assert.equal(p.url(), filtered);
     await go('clearFilter');
-    await el('[data-pid=P3374]').scrollIntoViewIfNeeded();
+    await el('[data-pid=P2758]').scrollIntoViewIfNeeded();
     const scrolled = await p.evaluate(() => scrollY);
-    assert(scrolled > 1000);
-    await click('[data-pid=P3374]');
+    assert(scrolled > 400);
+    await click('[data-pid=P2758]');
+    await el('#bookSVG').waitFor();
+    await click('.crumbs [data-act=catalog]:visible');
+    assert(Math.abs(scrolled - (await p.evaluate(() => scrollY))) < 3, 'return to scroll position');
+    for (const id of ['3374', '3372', '1001']) {
+      await lookup(id);
+      assert.equal(await books.count(), 0);
+    }
+    await go('clearFilter');
+    await goto('#P3374&step=1', '.archived');
     await el('#cells').waitFor();
     await click('[data-act=bookJump][data-no="3"]');
     assert.equal(await el('#bookPos').innerText(), '4 / 4');
     await overflow('variable reader');
     await click('.crumbs [data-act=catalog]:visible');
-    assert(Math.abs(scrolled - (await p.evaluate(() => scrollY))) < 3, 'return to scroll position');
-    await lookup('3372');
-    await click('[data-pid=P3372]');
+    await goto('#P3372&step=1', '.archived');
     await el('#stepList').waitFor();
     assert.equal(await el('#stepList li:visible').count(), 1);
     await go('bookNext');
@@ -157,7 +176,7 @@ const base = pathToFileURL(require.resolve('../docs/index.html')).href;
     await goto('#P3372&step=500', '#stepList');
     await p.waitForFunction(() => document.querySelector('#bookPos')?.innerText === '1 / 3');
     await goto('#P99999', '#lookup');
-    assert.equal(await books.count(), 200);
+    assert.equal(await books.count(), 15);
     console.log(
       'PASS: all filters, deep links, browser history, scroll, keyboard, timer, zoom and 14 directory widths',
     );
@@ -174,7 +193,7 @@ const base = pathToFileURL(require.resolve('../docs/index.html')).href;
       try {
         for (const r of library.rows) {
           const pid = 'P' + r.id;
-          openLesson(r.id, 0);
+          openLesson(r.id, 0, r.id === 1002 ? 'center' : undefined);
           const scope = r.id === 1115 ? '#learn' : '#other';
           check(
             get(scope + ' h1').textContent.includes(pid) && get(scope + ' h1').textContent.includes(r.name),
@@ -267,9 +286,9 @@ const base = pathToFileURL(require.resolve('../docs/index.html')).href;
       return { failures, steps };
     });
     assert.deepEqual(sweep.failures, []);
-    assert.equal(sweep.steps, 1082);
+    assert.equal(sweep.steps, 1243);
     console.log(
-      'PASS: 200 problem pages, all 1,082 forward steps and reverse playback, SVG bounds, highlights, values and sources',
+      'PASS: 15 lessons + 185 historical replays, all 1,243 forward steps and reverse playback, SVG bounds, highlights, values and sources',
     );
     await p.goto(base);
     await p.reload();

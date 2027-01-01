@@ -29,7 +29,11 @@
 
 | 文件 | 修改内容 |
 | --- | --- |
-| `src/library.json` | 题号、难度、题意简介、讲解、变量和步骤数据，按题号升序排列 |
+| `src/library.json` | 200 道归档题的题号、难度、题意简介和历史步骤，按题号升序排列 |
+| `src/published.json` | 正式学习目录的题号清单；加入归档不会自动上线 |
+| `src/lessons/P编号.json`、同名 `.cpp` | 14 道课堂的题意、演示输入输出、推导、选择题与解析、程序测试和完整 C++17 解法 |
+| `src/classroom.js`、`src/classroom.css` | 联动课堂、关键步骤、代码到动画的跳转、完整程序对应语句和自测 |
+| `src/river.js` | P1002 棋盘、前驱、逐行演示与逐条路线验证 |
 | `src/library.js`、`src/library.css` | 题库检索、筛选、回放地址和通用播放器 |
 | `src/diagrams.js` | 13 道同步图解、轨迹生成器和核心代码片段 |
 | `src/index.html` | 页面框架与 P1115 题意、输入输出和约束 |
@@ -40,6 +44,8 @@
 | `review/`、`.github/workflows/` | 评审判据、独立复算、公开回复和收录回执 |
 | `src/class.css`、`src/theme.css`、`src/board.css` | 布局和视觉样式 |
 
+**从归档升级为课堂**：先对照洛谷原题核实输入格式、数据范围和容易遗漏的条件。选择能出现关键分支的案例，写出可复算的预期结果。以 `src/lessons/P1048.json` 为例，`demo` 与动画输入一致，`reason` 逐项解释原因，`quiz.correct` 从 0 计，`bridge` 解释动画和完整程序的关系，`tests` 仅用于测试，不打包到网页。每帧要有具体状态、理由和真实代码行。在 `src/classroom.js` 登记跳转点和对应语句，教学专用步骤不标为完整程序的执行行。保留已有回放语义，修改用例时说明差别或映射旧位置。完成下列检查和人工试学后再更新发布清单、预期统计和说明。不要用变量卡或纯文字步骤代替动画。
+
 构建仅需 Node.js，无需 API 密钥。建议 Node.js 22 或更高版本；编译测试需要支持 C++17 的 g++。运行：
 
 ```sh
@@ -47,6 +53,7 @@ node build.cjs
 node build.cjs --check
 node test/catalog.cjs
 node test/diagrams.cjs
+node test/lessons.cjs
 node test/verify.cjs
 node review/rubric/check.cjs
 node test/review.cjs
@@ -58,11 +65,12 @@ node test/credit.cjs
 ```sh
 npm install --no-save --package-lock=false playwright-core
 node test/library.cjs
+node test/classroom.cjs
 node test/edge.cjs
 node test/board.cjs
 ```
 
-目录测试检查题号、难度、形式和帧数；新增题目时同步更新预期统计。`test/diagrams.cjs` 用教学输入和必要的外围声明编译演示片段，不代表通过了洛谷评测。`test/library.cjs` 实际渲染每个步骤，并检查筛选、手机排版、反馈和历史回放。
+目录测试检查题号、难度、形式和帧数；新增题目时同步更新预期统计。`test/diagrams.cjs` 用教学输入和必要的外围声明编译演示片段，不代表通过了洛谷评测。`test/lessons.cjs` 编译完整程序并独立枚举棋盘路径。`test/classroom.cjs` 验证代码行、选择题、复制、移动布局和旧棋盘回放。`test/library.cjs` 实际渲染每个步骤，并检查筛选、手机排版、反馈和历史回放。
 
 提交 `src` 和重新生成的 `docs/index.html`，不要只改生成文件。说明你修的是哪处学习障碍、用哪个例子验证、实际跑了哪些检查。不要提交依赖目录、可执行文件、个人记录或未授权内容。Fork 若要单独部署，请同步调整网页、公开接口地址、维护者 ID 及工作流中的仓库限制。请勿把令牌放进前端。
 

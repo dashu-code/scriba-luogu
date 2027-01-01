@@ -163,7 +163,8 @@ function fullcode() {
 }
 async function copy() {
   try {
-    await navigator.clipboard.writeText(lesson.cpp);
+    const source = document.querySelector('.programSource') ? packages[reader.row.id].cpp : lesson.cpp;
+    await navigator.clipboard.writeText(source);
     act('copy').textContent = '已复制';
   } catch {
     const sel = window.getSelection(),

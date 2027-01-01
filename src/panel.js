@@ -3,7 +3,7 @@ function feedback(fromStep = false) {
     fromStep && view === 'learn'
       ? { pid: 'P1115', step, a: [...data()] }
       : fromStep && view === 'reader'
-        ? { pid: 'P' + reader.row.id, step: reader.i }
+        ? { pid: 'P' + reader.row.id, step: reader.i, example: reader.example }
         : null;
   const initial = current?.pid || '';
   modal(
@@ -58,7 +58,7 @@ function log() {
         t,
         i,
       ) => `<div class="noterow"><div class="row"><b>${esc(subjectName(t.pid))}</b>${badge('manual', '本机草稿')}</div>
- ${t.step != null ? `<small>${t.a ? formatArr(t.a) + ' · ' : ''}第 ${t.step + 1} 步</small>` : ''}<p>${esc(t.text)}</p>
+ ${t.step != null ? `<small>${t.a ? formatArr(t.a) + ' · ' : ''}${t.example ? esc(packages[1002].cases.find((c) => c.key === t.example).name) + ' · ' : ''}第 ${t.step + 1} 步</small>` : ''}<p>${esc(t.text)}</p>
  <div class="sharebar">${t.step != null ? button('replayNote', '回到这一步', 'left', 'link', i) : ''}${button('shareNote', '预览与分享', 'right', 'link', i)}</div></div>`,
     )
     .reverse()
@@ -82,7 +82,7 @@ function help() {
     '使用说明',
     `<div class="helptext">
  <p>在题库按题号、题名、算法搜索，也可以按难度颜色或演示形式筛选。方向键切换步骤，空格播放或暂停。</p>
- <h3>各类推演有什么不同？</h3><p>互动精讲支持换数自测；代码联动会同步标出当前代码行；样例推演跟踪变量；关键步骤只拆解一个具体环节。题目页的「洛谷原题」可查看完整要求。</p>
+ <h3>怎样对照动画和代码？</h3><p>目录只展示有教学动画的课堂。点关键步骤或亮色行号，图和代码会一起切换。过河卒可以直接点棋盘。展开输入输出看具体数据；打开完整代码可以复制 C++17 程序。P1115 还可以自定义数列。</p>
  <h3>怎样反馈？</h3><p>点「提反馈」可填写任意题号，留空即为通用反馈。仅从「这一步没看懂」进入时默认附带回放，可取消。只保存不会发给网站或模型。</p>
  <h3>谁来评审？</h3><p>普通反馈由维护者查看。只有按本站格式公开新建的 P1115 反馈会触发 AI 初审。GitHub Actions 在运行器上使用通义千问 Qwen3 4B 分类并匹配预写提示，程序另行核算数列。不同意初审可在原帖留言申请复核。最终收录和记分由维护者确认。</p></div><div class="actions">${button('close', '知道了', '', 'btn primary')}${button('reset', '重置本机记录', 'reset')}</div>`,
   );
@@ -127,6 +127,20 @@ const handlers = {
     $('bookSVG').dataset.zoom = expanded ? 'full' : 'fit';
     act('zoomDiagram').setAttribute('aria-pressed', String(expanded));
     act('zoomDiagram').textContent = expanded ? '还原图解' : '放大图解';
+  },
+  program: showProgram,
+  riverRoutes: showRoutes,
+  pickBook: (i) => {
+    reader.pick = i;
+    bookQuiz(i);
+  },
+  retryBook: () => {
+    reader.pick = null;
+    bookQuiz(null);
+  },
+  seeLine: () => {
+    pauseReader();
+    $('bookCode').scrollIntoView({ block: 'center' });
   },
   bookPrev: () => jumpReader(reader.i - 1),
   bookNext: () => jumpReader(reader.i + 1),
@@ -203,7 +217,7 @@ const handlers = {
     if (t.a) {
       openArray(t.a);
       move(t.step);
-    } else if (t.step != null) openLesson(+t.pid.slice(1), t.step);
+    } else if (t.step != null) openLesson(+t.pid.slice(1), t.step, t.example);
   },
 };
 $('argument').innerHTML = argumentsHTML;

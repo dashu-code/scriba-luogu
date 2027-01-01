@@ -17,6 +17,7 @@ jobs:
           node build.cjs --check
           node test/catalog.cjs
           node test/diagrams.cjs
+          node test/lessons.cjs
           node test/verify.cjs
           node review/rubric/check.cjs
           node test/review.cjs

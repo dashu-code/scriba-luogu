@@ -169,7 +169,10 @@ function addNote(db, t) {
     if (pid === 'P1115') {
       if (!allowed(t.a) || t.step >= t.a.length) throw Error('无效的数列或回放步骤。');
       entry.a = t.a;
-    } else if (t.a || t.step >= lessonLength(pid)) throw Error('这道题没有对应步骤。');
+    } else {
+      if (t.a || t.step >= lessonLength(pid, t.example)) throw Error('这道题没有对应步骤。');
+      if (t.example != null) entry.example = t.example;
+    }
     entry.step = t.step;
   }
   if (
@@ -178,6 +181,7 @@ function addNote(db, t) {
         x.pid === pid &&
         x.kind === entry.kind &&
         x.step === entry.step &&
+        x.example === entry.example &&
         String(x.a) === String(entry.a) &&
         x.text === entry.text,
     )

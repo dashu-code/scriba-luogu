@@ -1,0 +1,593 @@
+/* Classroom layer: keep the current expression, controls and data close to the diagram. */
+#colorGuide {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--green);
+}
+#colorGuide > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 14px;
+  padding: 10px 0 0;
+}
+#colorGuide span {
+  display: flex;
+  align-items: center;
+  color: var(--grade);
+  font-weight: 600;
+}
+#colorGuide i {
+  flex: none;
+  background: var(--grade);
+  height: 8px;
+  width: 8px;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+.archived {
+  padding: 11px 14px;
+  margin: 0 0 12px;
+  background: #fff3df;
+  color: #875000;
+  border-radius: 10px;
+}
+#other:has(.diagramGrid) .crumbs {
+  padding-top: 16px;
+}
+#other:has(.diagramGrid) .bookHeading {
+  padding: 10px 0 14px;
+}
+.classroomTask {
+  padding-block: 14px;
+  margin-bottom: 15px;
+  font-size: 15px;
+}
+.classroomTask p {
+  line-height: 1.75;
+  gap: 10px;
+}
+.classroomTask b {
+  min-width: 3em;
+}
+.tryLine,
+.chooseBoard,
+.milestones,
+.riverKey,
+.lessonQuiz h2,
+.bookOption,
+.demoIO {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tryLine {
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-top: 6px;
+}
+.chooseBoard {
+  color: var(--green);
+  font-weight: 600;
+  font-size: 14px;
+  flex-wrap: wrap;
+}
+.chooseBoard select {
+  margin-left: 5px;
+  background: #f1f9f5;
+  padding: 5px 8px;
+  font-size: 14px;
+  border: 1px solid #c6e0d5;
+  border-radius: 8px;
+  color: #155a43;
+}
+#problemIO {
+  margin-top: 7px;
+  font-size: 14px;
+}
+#problemIO summary {
+  color: var(--green);
+  font-weight: 600;
+  width: fit-content;
+}
+.ioGrid {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: 1.5fr 1fr;
+  padding-top: 14px;
+}
+.demoIO {
+  align-items: flex-start;
+  min-width: 0;
+}
+.demoIO > div {
+  flex: 1;
+  background: #f2f6f4;
+  padding: 10px;
+  color: #415f56;
+  border-radius: 9px;
+  min-width: 0;
+}
+.demoIO pre {
+  margin: 6px 0 0;
+  font: 14px/1.55 var(--mono);
+  color: var(--ink);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.milestones {
+  padding: 0 var(--pad) 11px;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.readerGrid .milestones button {
+  padding: 5px 9px;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.5;
+  font-weight: 550;
+  background: #f0f5f3;
+  color: #416458;
+}
+.readerGrid .milestones button:is(:hover, [aria-pressed='true']) {
+  background: #d4f1e3;
+  color: #12563c;
+  box-shadow: inset 0 0 0 1px #84c8a8;
+}
+.diagramGrid .readerStage > .row {
+  padding-block: 14px 10px;
+}
+.diagramGrid .readerStage > .row .link,
+.linkedCode .link {
+  font-size: 14px;
+}
+.diagramGrid .readerControls {
+  padding-block: 11px 8px;
+}
+.diagramGrid .bookLive {
+  margin-top: 3px;
+  font-size: 15px;
+  padding-block: 8px;
+}
+.diagramGrid #bookNote {
+  margin: 10px var(--pad) 13px;
+  font-size: 15px;
+  line-height: 1.7;
+  min-height: 3.4em;
+}
+.diagramGrid .readerBottom {
+  padding-block: 12px;
+}
+#miniLine {
+  display: none;
+}
+#bookCode [data-line] {
+  cursor: pointer;
+}
+#bookCode [data-line] i {
+  color: #91e2c7;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#bookCode [data-line]:hover {
+  background: #1f4140;
+}
+#bookCode [data-line]:focus-visible {
+  outline: 2px solid #91e2c7;
+  outline-offset: -2px;
+}
+#bookCode code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  flex: 1;
+  min-width: 0;
+}
+#bookCode span {
+  width: 100%;
+  gap: 10px;
+  padding-right: 10px;
+}
+#bookCode i {
+  flex: none;
+}
+#bookCode {
+  max-height: clamp(320px, 53vh, 535px);
+  scrollbar-color: #52707a #14222b;
+}
+.linkedCode h2 {
+  padding-block: 16px;
+  flex-wrap: wrap;
+}
+.linkedCode h2 small {
+  color: var(--green);
+  font-size: 13px;
+}
+.linkedCode h2 button {
+  padding-left: 12px;
+  border-left: 1px solid var(--line);
+}
+.codeGuide {
+  font-size: 14px;
+  color: #425f54;
+  line-height: 1.65;
+  padding: 14px var(--pad);
+}
+.codeGuide strong {
+  color: var(--green);
+  font-size: 13px;
+}
+.codeGuide p {
+  margin-top: 4px;
+}
+.lowerGrid {
+  margin-top: 18px;
+  grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
+}
+.lessonQuiz,
+.lessonWhy {
+  padding: 20px var(--pad);
+  font-size: 15px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.lessonQuiz h2 {
+  font-size: 17px;
+  margin-bottom: 10px;
+}
+.lessonWhy summary {
+  font-weight: 600;
+  line-height: 1.7;
+}
+.lessonWhy .cost {
+  font-size: 14px;
+  margin-top: 16px;
+  padding: 12px;
+  background: #f2f7f4;
+  border-radius: 9px;
+}
+.bookOption {
+  white-space: normal;
+  margin-top: 9px;
+  border-radius: 10px;
+  width: 100%;
+  text-align: left;
+  border: 1px solid var(--line);
+  padding: 10px 12px;
+  font-size: 15px;
+  gap: 11px;
+}
+.bookOption b {
+  font: 600 14px var(--mono);
+  color: #597169;
+}
+.bookOption:hover {
+  background: #f3f7f4;
+}
+.bookOption[aria-pressed='true'],
+#bookAnswer {
+  border-color: #eaaf77;
+  background: #fff3e6;
+  color: #8c450e;
+}
+.bookOption[aria-pressed='true'].rightChoice,
+#bookAnswer.correct {
+  border-color: #6dc29b;
+  background: #e1f6ec;
+  color: #135b44;
+}
+#bookAnswer {
+  margin: 12px 0 8px;
+  padding: 10px 14px;
+  border-radius: 10px;
+}
+[data-act='retryBook'] {
+  font-size: 14px;
+}
+dialog:has(.programSource) {
+  width: min(94vw, 830px);
+}
+.programSource {
+  position: relative;
+  max-height: 55dvh;
+  overflow: auto;
+}
+.river {
+  background: #101f2c;
+}
+.river #bookSVG {
+  max-height: min(43vh, 390px);
+  font-family: var(--mono);
+}
+.river .axis {
+  font: 500 16px var(--mono);
+  fill: #afc1cd;
+}
+.river .cell {
+  cursor: pointer;
+  outline: none;
+}
+.river .cell rect {
+  fill: #192e3f;
+  stroke: #2c4352;
+  stroke-width: 1.3;
+}
+.river .cell .value {
+  fill: #7b93a3;
+  font-size: 22px;
+  font-weight: 650;
+}
+.river .edgeMark {
+  font: 600 11px sans-serif;
+  fill: #c1dbd6;
+}
+.river .done rect {
+  fill: #143b3a;
+  stroke: #286052;
+}
+.river .done .value {
+  fill: #94e3c5;
+}
+.river .zero rect {
+  fill: #313452;
+  stroke: #666b9c;
+}
+.river .zero .value {
+  fill: #cacdff;
+}
+.river :is(.horse, .blocked) rect {
+  fill: #492b36;
+  stroke: #a25a66;
+}
+.river :is(.horse, .blocked) .value {
+  fill: #ffa6aa;
+}
+.river .horse .value {
+  font-weight: 700;
+  font-family: sans-serif;
+  font-size: 20px;
+}
+.river .sourceCell rect {
+  stroke: #8adaea;
+  stroke-width: 2.4;
+}
+.river .current rect {
+  fill: #573e1d;
+  stroke: #ffc565;
+  stroke-width: 2.5;
+}
+.river .current .value {
+  fill: #ffda8c;
+}
+.river .cell:is(:hover, :focus-visible) rect {
+  stroke: white;
+  stroke-width: 2.2;
+}
+.river .from {
+  fill: none;
+  stroke: #9ce8fc;
+  stroke-width: 2.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.river .from.none {
+  stroke: #ffa6aa;
+}
+.riverKey {
+  margin: 9px var(--pad) 0;
+  gap: 5px 12px;
+  font-size: 12px;
+  color: #566b64;
+  flex-wrap: wrap;
+}
+.riverKey span:nth-child(2) {
+  color: #ad4150;
+}
+.riverKey span:nth-child(3) {
+  color: #525491;
+}
+.riverKey span:nth-child(5) {
+  color: #9b5c00;
+}
+.riverKey b {
+  margin-left: auto;
+  color: var(--green);
+  font-weight: 550;
+}
+@media (max-width: 920px) {
+  .lowerGrid,
+  .ioGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lowerGrid {
+    margin-top: 14px;
+    gap: 14px;
+  }
+  #miniLine {
+    display: block;
+    white-space: normal;
+    text-align: left;
+    background: #193c38;
+    color: #d0f6e7;
+    font: 13px/1.55 var(--mono);
+    margin: 6px var(--pad) 0;
+    width: calc(100% - 2 * var(--pad));
+    padding: 8px 12px;
+    border-radius: 8px;
+    overflow-wrap: anywhere;
+  }
+  .river #bookSVG {
+    max-height: none;
+  }
+  #colorGuide {
+    margin-left: 0;
+  }
+  .ioGrid {
+    gap: 10px;
+  }
+  #bookCode {
+    max-height: 350px;
+  }
+}
+@media (max-width: 720px) {
+  .chooseBoard select {
+    font-size: 13px;
+    margin-left: 0;
+    max-width: 100%;
+  }
+  #problemIO,
+  .readerGrid .milestones button,
+  .diagramGrid .readerStage > .row .link,
+  .linkedCode .link {
+    font-size: 13px;
+  }
+  #colorGuide {
+    font-size: 12px;
+    margin-bottom: 3px;
+  }
+  #colorGuide > div {
+    column-gap: 7px;
+    font-size: 11.5px;
+  }
+  .milestones {
+    padding-inline: 11px;
+    gap: 5px;
+  }
+  .readerGrid .milestones button {
+    padding: 4px 7px;
+  }
+  .riverKey {
+    margin: 7px 11px 0;
+    gap: 3px 8px;
+    font-size: 11px;
+  }
+  .diagramGrid .readerStage > .row h2,
+  .linkedCode h2 {
+    font-size: 15px;
+  }
+  .diagramGrid .readerStage > .row {
+    padding-inline: 12px;
+  }
+  .demoIO pre,
+  .linkedCode h2 small,
+  #bookCode {
+    font-size: 12px;
+  }
+  .linkedCode h2 {
+    gap: 7px;
+  }
+  #bookCode i {
+    width: 23px;
+  }
+  #bookCode span {
+    gap: 7px;
+  }
+  .lessonWhy,
+  .lessonQuiz {
+    font-size: 14px;
+  }
+  .diagramGrid .bookLive {
+    font-size: 14px;
+  }
+  .diagramGrid #bookNote {
+    min-height: 0;
+  }
+  .diagramGrid .readerStage > .row .link {
+    gap: 5px;
+  }
+  .readerTask p {
+    font-size: 14px;
+  }
+  #miniLine {
+    font-size: 12px;
+  }
+}
+.routeEntry {
+  margin-left: auto;
+  margin-right: 10px;
+}
+.routeMap {
+  border-radius: 12px;
+  margin-top: 12px;
+}
+.routeMap svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  stroke: none;
+  max-height: 42vh;
+}
+.routeMap .cell {
+  cursor: default;
+  pointer-events: none;
+}
+.routeMap .travel {
+  fill: none;
+  stroke: #ffc86f;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  stroke-width: 4;
+}
+.routeMap .travelDot {
+  fill: #ffc86f;
+  stroke: #50361c;
+  stroke-width: 1.6;
+}
+.pathNav {
+  margin: 8px 0;
+  font-size: 14px;
+  color: var(--green);
+}
+@media (max-width: 500px) {
+  .routeEntry {
+    margin-right: 0;
+  }
+  .readerStage .row:has(.routeEntry) {
+    gap: 8px;
+  }
+  .readerStage .row:has(.routeEntry) h2 {
+    font-size: 14px;
+    gap: 4px;
+  }
+  .readerStage .row:has(.routeEntry) svg {
+    width: 16px;
+  }
+  .readerStage .row:has(.routeEntry) .link {
+    font-size: 12px;
+  }
+}
+@media (max-width: 370px) {
+  .readerStage .row:has(.routeEntry) h2 {
+    width: 100%;
+  }
+  .routeEntry {
+    margin-left: 0;
+  }
+}
+@media (min-width: 921px) {
+  .diagramGrid aside > .frameInfo {
+    padding: 14px 18px 12px;
+    border-radius: 15px;
+    border: 1px solid #bedfce;
+    background: #f0faf4;
+  }
+  .diagramGrid aside .bookLive {
+    margin: 0;
+    padding: 0;
+    font-size: 16px;
+    background: transparent;
+  }
+  .diagramGrid aside #bookNote {
+    margin: 6px 0 0;
+    min-height: auto;
+  }
+  .diagramGrid #bookCode {
+    max-height: clamp(280px, 37vh, 405px);
+  }
+  .diagramGrid .linkedCode h2 {
+    padding-block: 13px;
+  }
+  .diagramGrid .readerStage {
+    position: sticky;
+    top: 10px;
+  }
+}

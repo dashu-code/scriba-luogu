@@ -500,7 +500,7 @@ const diagrams = (() => {
         note:
           tail < mid
             ? `最后一段 ${ROCK_L}−${last}=${tail} 不够。终点不能拆，所以移走之前保留的 ${last}，再多算一块。`
-            : '全部扫完',
+            : `最后 ${ROCK_L} − ${last} = ${tail}，达到 ${mid}，不用再移石头。${ok ? '移走数量在限额内。' : '移走数量已超过限额。'}`,
       });
 
       if (ok) {
@@ -823,7 +823,7 @@ const diagrams = (() => {
         'stroke-width': st.sw || 1,
       });
       txc(svg, x + W / 2, y - 9, v, { fill: st.tc || '#dbe4ef', 'font-size': 13.5 });
-      if (o.idx !== false) txc(svg, x + W / 2, baseY + 22, i + 1, { class: 'ax' });
+      if (o.idx !== false) txc(svg, x + W / 2, baseY + 22, o.zeroBased ? i : i + 1, { class: 'ax' });
       if (o.sub && o.sub[i] != null)
         txc(svg, x + W / 2, baseY + 42, o.sub[i], { class: 'ax', 'font-size': 11 });
     });
@@ -965,7 +965,11 @@ const diagrams = (() => {
               dp: dp.map((r) => r.slice()),
             }),
           );
-        snap({ line: 3, live: '第 0 行全是 0：一株都不采', note: '' });
+        snap({
+          line: 3,
+          live: '第 0 行全是 0：一株都不采',
+          note: '行号是可选的前几株，列号是可用分钟数。第 0 行没有药材，再多时间也换不到价值。',
+        });
         for (let i = 1; i <= N; i++)
           for (let j = 0; j <= T; j++) {
             const skip = dp[i - 1][j];
@@ -982,7 +986,9 @@ const diagrams = (() => {
               live: can
                 ? `dp[${i}][${j}] = max(不采 ${skip}, 采 ${take}) = <b>${dp[i][j]}</b>`
                 : `dp[${i}][${j}] = ${skip}　容量 ${j} 装不下第 ${i} 株`,
-              note: can ? `第 ${i} 株：用时 ${W[i]}、价值 ${V[i]}` : `第 ${i} 株要 ${W[i]} 的时间，放不下`,
+              note: can
+                ? `采它用 ${W[i]} 分钟，剩余 ${j - W[i]} 分钟看上一行：${dp[i - 1][j - W[i]]} + ${V[i]} = ${take}。${take === skip ? '两种选法一样好。' : take > skip ? '比不采多 ' + (take - skip) + '。' : '还不如不采。'}`
+                : `只有 ${j} 分钟，少于所需的 ${W[i]} 分钟，只能沿用上一行同一列的值。`,
             });
           }
         let i = N,
@@ -1009,7 +1015,7 @@ const diagrams = (() => {
               path: path.slice(),
               chosen: chosen.slice(),
               live: `第 ${i} 株：dp[${i}][${j}] = dp[${i - 1}][${j}]　→　<b>没采</b>`,
-              note: '',
+              note: `不采也能达到 ${dp[i][j]}，保留 ${j} 分钟，继续向上一行找。`,
             });
             i--;
           } else {
@@ -1040,7 +1046,7 @@ const diagrams = (() => {
           path: path.slice(),
           chosen: chosen.slice(),
           live: `采第 <b>${cl.join('、')}</b> 株，总价值 ${dp[N][T]}`,
-          note: '',
+          note: '回溯时从后往前选，翻转后按原编号排列。用时 3 + 4 + 1 = 8 分钟。',
         });
         return { frames, vb: '0 0 600 370' };
       },
@@ -1148,7 +1154,11 @@ const diagrams = (() => {
               dp: dp.map((r) => r.slice()),
             }),
           );
-        snap({ line: 3, live: '首行：从空串插入 j 个字符。首列：从原串删去 i 个字符。', note: '' });
+        snap({
+          line: 3,
+          live: '首行：从空串插入 j 个字符。首列：从原串删去 i 个字符。',
+          note: '横轴是目标串的前缀，纵轴是原串的前缀；第 0 行或列表示空串。',
+        });
         for (let i = 1; i <= n; i++)
           for (let j = 1; j <= m; j++) {
             const same = A[i - 1] === B[j - 1];
@@ -1167,10 +1177,20 @@ const diagrams = (() => {
               live: same
                 ? `"${A[i - 1]}" = "${B[j - 1]}"　→　抄左上 = <b>${dp[i][j]}</b>`
                 : `"${A[i - 1]}" ≠ "${B[j - 1]}"　→　三取小 +1 = <b>${dp[i][j]}</b>`,
-              note: same ? '这个字符不用动' : '替换 / 删除 / 插入，取最省的',
+              note: same
+                ? `末尾已匹配，直接沿用 dp[${i - 1}][${j - 1}]。`
+                : `把 ${A.slice(0, i)} 变成 ${B.slice(0, j)}：最后一步若替换、删除、插入，总代价分别为 ${dp[i - 1][j - 1] + 1}、${dp[i - 1][j] + 1}、${dp[i][j - 1] + 1}，取最小。`,
             });
           }
-        snap({ line: 9, i: n, j: m, src: [], same: false, live: `答案 = <b>${dp[n][m]}</b>`, note: '' });
+        snap({
+          line: 9,
+          i: n,
+          j: m,
+          src: [],
+          same: false,
+          live: `答案 = <b>${dp[n][m]}</b>`,
+          note: '两串都取完整前缀：horse → rorse → rose → ros，一次替换、两次删除。',
+        });
         return { frames, vb: '0 0 600 384' };
       },
       draw(svg, f) {
@@ -1252,7 +1272,11 @@ const diagrams = (() => {
               a: a.map((r) => r.slice()),
             }),
           );
-        snap({ line: 1, live: '最下面一行已经到底，直接当起点', note: '' });
+        snap({
+          line: 1,
+          live: '底行不再往下走，保留原数',
+          note: '每个数即从该位置到底的最大路径和。上面各行还没算，先看倒数第二行。',
+        });
         for (let i = 3; i >= 0; i--)
           for (let j = 0; j <= i; j++) {
             const l = a[i + 1][j],
@@ -1272,7 +1296,14 @@ const diagrams = (() => {
               note: l === r ? '两条路线同样好' : m === l ? '走左下更大' : '走右下更大',
             });
           }
-        snap({ line: 5, i: 0, j: 0, src: [], live: `答案 = <b>${a[0][0]}</b>`, note: '' });
+        snap({
+          line: 5,
+          i: 0,
+          j: 0,
+          src: [],
+          live: `答案 = <b>${a[0][0]}</b>`,
+          note: '从顶部出发，沿 7 → 3 → 8 → 7 → 5 达到 30。第二行的 3 比 8 小，后面却能拿到更多。',
+        });
         return { frames, vb: '0 0 600 400' };
       },
       draw(svg, f) {
@@ -1284,7 +1315,7 @@ const diagrams = (() => {
           for (let j = 0; j <= i; j++) {
             const x = CX + (j - i / 2) * (C + 8) - C / 2,
               y = Y0 + i * CH;
-            const touched = i > f.i;
+            const touched = f.i < 0 ? i === 4 : i > f.i || (i === f.i && j < f.j);
             const src = f.src.some((s) => s[0] === i && s[1] === j);
             const cur = f.i === i && f.j === j;
             let fill = '#0d141b',
@@ -1365,7 +1396,13 @@ const diagrams = (() => {
         function dfs(x, y) {
           if (x === 4 && y === 4) {
             ans++;
-            snap({ line: 3, x, y, live: `到终点 → 累计 <b>${ans}</b> 条`, note: '' });
+            snap({
+              line: 3,
+              x,
+              y,
+              live: `到终点 → 累计 <b>${ans}</b> 条`,
+              note: '这条路已经完整，记一次就返回。上一层会撤销终点标记，让其他路线也能到达。',
+            });
             return;
           }
           for (let d = 0; d < 4; d++) {
@@ -1375,7 +1412,13 @@ const diagrams = (() => {
             if (G[nx][ny] === 1 || vis[nx][ny]) continue;
             vis[nx][ny] = true;
             rec.push([nx, ny]);
-            snap({ line: 8, x: nx, y: ny, live: `走进 (${nx}, ${ny})`, note: '' });
+            snap({
+              line: 8,
+              x: nx,
+              y: ny,
+              live: `走进 (${nx}, ${ny})`,
+              note: `从 (${x},${y}) 出发，这一格不是障碍，也没在本条路上走过。标记后再往下搜。`,
+            });
             dfs(nx, ny);
             vis[nx][ny] = false;
             rec.pop();
@@ -1385,7 +1428,13 @@ const diagrams = (() => {
         vis[0][0] = true;
         rec.push([0, 0]);
         dfs(0, 0);
-        snap({ line: 14, x: -1, y: -1, live: `共 <b>${ans}</b> 条路径`, note: '' });
+        snap({
+          line: 14,
+          x: -1,
+          y: -1,
+          live: `共 <b>${ans}</b> 条路径`,
+          note: '从起点向下能找到 1 条，向右能找到 2 条。不同路线可以共用同一段路。',
+        });
         let out = frames;
         if (frames.length > 90) {
           const step = Math.ceil(frames.length / 90);
@@ -1427,7 +1476,7 @@ const diagrams = (() => {
             }
             if (i === 4 && j === 4) {
               fill = '#241a10';
-              stroke = '#f0a24a';
+              stroke = '#976938';
             }
             if (cur) {
               stroke = '#f0a24a';
@@ -1437,9 +1486,36 @@ const diagrams = (() => {
               txc(svg, x + C / 2, y + C / 2 + 5, '起', { fill: '#8fe0cd', 'font-size': 15 });
             else if (i === 4 && j === 4)
               txc(svg, x + C / 2, y + C / 2 + 5, '终', { fill: '#ffd7a3', 'font-size': 15 });
-            else if (wall) txc(svg, x + C / 2, y + C / 2 + 5, '✕', { fill: '#5c3a3a', 'font-size': 15 });
+            else if (wall) txc(svg, x + C / 2, y + C / 2 + 5, '✕', { fill: '#ed9999', 'font-size': 15 });
           }
-        txc(svg, 300, 412, '绿 = 当前路径（会回退）　橙框 = 这一步走到的格子', { class: 'ax' });
+        for (let k = 0; k < 5; k++) {
+          txc(svg, X0 + k * (C + GAP) + C / 2, Y0 - 12, k, { class: 'ax' });
+          txc(svg, X0 - 18, Y0 + k * (C + GAP) + C / 2 + 4, k, { class: 'ax' });
+        }
+        if (f.rec.length > 1) {
+          const pts = f.rec
+            .map(([i, j]) => `${X0 + j * (C + GAP) + C / 2},${Y0 + i * (C + GAP) + C / 2 - 14}`)
+            .join(' ');
+          svg.appendChild(
+            E('polyline', {
+              points: pts,
+              fill: 'none',
+              stroke: '#7de0c1',
+              'stroke-width': 3,
+              'stroke-linejoin': 'round',
+            }),
+          );
+          for (const [i, j] of f.rec)
+            svg.appendChild(
+              E('circle', {
+                cx: X0 + j * (C + GAP) + C / 2,
+                cy: Y0 + i * (C + GAP) + C / 2 - 14,
+                r: 4,
+                fill: '#7de0c1',
+              }),
+            );
+        }
+        txc(svg, 300, 412, `绿线 = 当前路线　橙框 = 当前位置　已找到 ${f.ans} 条`, { class: 'ax' });
       },
       btitle: '5×5 迷宫 · 深搜与回溯',
     },
@@ -1450,31 +1526,35 @@ const diagrams = (() => {
       level: '橙 · 普及−',
       title: '排序 + 双指针',
       code: [
-        'sort(a + 1, a + n + 1);',
-        'int l = 1, r = n, ans = 0;',
+        'sort(a, a + n);',
+        'int l = 0, r = n - 1, ans = 0;',
         'while (l <= r) {',
         '  if (l == r) { ans++; break; }',
-        '  if (a[l] + a[r] <= L) { ans++; l++; r--; }',
+        '  if (a[l] + a[r] <= w) { ans++; l++; r--; }',
         '  else { ans++; r--; }',
         '}',
         'cout << ans;',
       ],
       build() {
-        const A = [23, 41, 12, 8, 35, 19, 27, 5, 44, 16].sort(function (x, y) {
-            return x - y;
-          }),
-          L = 50;
+        const A = [46, 82, 24, 16, 70, 38, 54, 10, 95].sort((x, y) => x - y),
+          L = 100;
         const frames = [];
         let l = 0,
           r = A.length - 1,
           ans = 0;
         const snap = (o) =>
-          frames.push(Object.assign({ line: 3, l, r, ans, pair: [], live: '', note: '' }, o));
+          frames.push(Object.assign({ line: 3, A, l, r, ans, pair: [], live: '', note: '' }, o));
         snap({ line: 1, live: '先排序', note: '之后每一步都从两端取' });
         while (l <= r) {
           if (l === r) {
             ans++;
-            snap({ line: 4, l, r, live: `只剩 ${A[l]} → 单独一组`, note: '' });
+            snap({
+              line: 4,
+              l,
+              r,
+              live: `只剩 ${A[l]} → 单独一组`,
+              note: '左右指向同一件，不能和自己配对。',
+            });
             break;
           }
           const sum = A[l] + A[r];
@@ -1489,7 +1569,7 @@ const diagrams = (() => {
               ans,
               pair: [l - 1, r + 1],
               live: `${A[l - 1]} + ${A[r + 1]} = ${sum} ≤ ${L} → 凑一组`,
-              note: '',
+              note: `两端一起移向中间，已经分出 ${ans} 组，剩 ${r - l + 1} 件。`,
             });
           } else {
             ans++;
@@ -1500,17 +1580,26 @@ const diagrams = (() => {
               r: r + 1,
               ans,
               live: `${A[l]} + ${A[r + 1]} = ${sum} > ${L} → 贵的单走`,
-              note: '',
+              note: `最便宜的也配不上，${A[r + 1]} 必须独占一组。只移动右指针，${A[l]} 留到下一轮。`,
             });
           }
         }
-        snap({ line: 8, l: 0, r: -1, ans, pair: [], live: `答案 = <b>${ans}</b> 组`, note: '' });
+        snap({
+          line: 8,
+          l: 0,
+          r: -1,
+          ans,
+          pair: [],
+          live: `答案 = <b>${ans}</b> 组`,
+          note: '9 件最多两件一组，至少要 5 组。刚才用一件单放、四对合放达到了下界。',
+        });
         return { frames, vb: '0 0 600 330' };
       },
       draw(svg, f) {
-        const A = [5, 8, 12, 16, 19, 23, 27, 35, 41, 44];
+        const A = f.A;
         const g = bars(svg, A, {
-          maxV: 50,
+          maxV: 100,
+          zeroBased: true,
           sub: A.map(function () {
             return '';
           }),
@@ -1524,10 +1613,10 @@ const diagrams = (() => {
           },
         });
         if (f.l <= f.r) {
-          txc(svg, g.pos[f.l], 300, 'L', { fill: '#f0a24a', 'font-size': 12 });
-          txc(svg, g.pos[f.r], 300, 'R', { fill: '#7c8cff', 'font-size': 12 });
+          txc(svg, g.pos[f.l], 300, 'l', { fill: '#f0a24a', 'font-size': 12 });
+          txc(svg, g.pos[f.r], 300, 'r', { fill: '#7c8cff', 'font-size': 12 });
         }
-        txc(svg, 300, 318, '黄 = 最便宜　紫 = 最贵　绿 = 已配好组', { class: 'ax' });
+        txc(svg, 300, 318, '黄 = 最便宜　紫 = 最贵　绿 = 本组配对　灰 = 已分组', { class: 'ax' });
       },
       btitle: '首尾双指针配对',
     },
@@ -1538,10 +1627,10 @@ const diagrams = (() => {
       level: '黄 · 普及',
       title: '二分答案',
       code: [
-        'int lo = *max_element(a, a + n), hi = sum, ans = sum;',
+        'long long lo = *max_element(a, a + n), hi = sum, ans = sum;',
         'while (lo <= hi) {',
-        '  int mid = (lo + hi) / 2;',
-        '  int cnt = 1, cur = 0;',
+        '  long long mid = lo + (hi - lo) / 2;',
+        '  int cnt = 1; long long cur = 0;',
         '  for (int i = 0; i < n; i++) {',
         '    if (cur + a[i] <= mid) cur += a[i];',
         '    else { cnt++; cur = a[i]; }',
@@ -1605,11 +1694,18 @@ const diagrams = (() => {
             mid,
             gs,
             ok,
-            live: ok ? `上限可以更小 → hi = ${hi}` : `上限太小 → lo = ${lo}`,
+            live: ok ? `试试更小的上限 → hi = ${hi}` : `上限太小 → lo = ${lo}`,
             note: lo > hi ? `搜索结束，最小可行上限是 ${ans}。` : `下一次在 [${lo}, ${hi}] 中寻找。`,
           });
         }
-        snap({ line: 12, mid: ans, gs: cut(ans), ok: true, live: `答案 = <b>${ans}</b>`, note: '' });
+        snap({
+          line: 12,
+          mid: ans,
+          gs: cut(ans),
+          ok: true,
+          live: `答案 = <b>${ans}</b>`,
+          note: '上限 5 时三段最多装 15，装不下总和 16；上限 6 恰好能切成三段。',
+        });
         return { frames, vb: '0 0 600 320' };
       },
       draw(svg, f) {
@@ -1672,21 +1768,46 @@ const diagrams = (() => {
       level: '绿 · 普及+/提高−',
       title: '最长不上升子序列',
       code: [
-        'int a[8] = {389,207,155,300,299,170,158,65}, f[8];',
+        'int a[8] = {389, 207, 155, 300, 299, 170, 158, 65}, f[8] = {};',
         'for (int i = 0; i < 8; i++) {',
         '  f[i] = 1;',
         '  for (int j = 0; j < i; j++)',
         '    if (a[j] >= a[i]) f[i] = max(f[i], f[j] + 1);',
         '}',
-        'cout << *max_element(f, f + 8);',
+        'int ans1 = *max_element(f, f + 8);',
+        'vector<int> tails;  // 每套系统最后一枚的高度，严格上升',
+        'for (int v : a) {',
+        '  auto it = lower_bound(tails.begin(), tails.end(), v);',
+        '  if (it == tails.end()) tails.push_back(v);  // 没有能接的系统，新开一套',
+        '  else *it = v;  // 接在末尾最低的能接系统后面',
+        '}',
+        'int ans2 = (int)tails.size();',
+        "cout << ans1 << ' ' << ans2;",
       ],
       build() {
         const A = [389, 207, 155, 300, 299, 170, 158, 65];
+        const NOTES1 = [
+          '第 1 枚高度 389，前面没有导弹，只能自己起始，f[0] = 1。',
+          '第 1 枚 389 ≥ 207，可以接；f[0] + 1 = 2，所以 f[1] = 2。',
+          '389 与 207 都 ≥ 155；接在第 2 枚后得 f[1] + 1 = 3 最大，所以 f[2] = 3。',
+          '第 1 枚 389 ≥ 300，得 f[0] + 1 = 2；207、155 都小于 300，接不上，所以 f[3] = 2。',
+          '389 与 300 都 ≥ 299；接在第 4 枚后得 f[3] + 1 = 3 最大，所以 f[4] = 3。',
+          '389、207、300、299 都 ≥ 170；接在第 5 枚后得 f[4] + 1 = 4 最大，所以 f[5] = 4。',
+          '389、207、300、299、170 都 ≥ 158；接在第 6 枚后得 f[5] + 1 = 5 最大，所以 f[6] = 5。',
+          '前面 7 枚的高度都 ≥ 65，都能接；接在第 7 枚后得 f[6] + 1 = 6 最大，所以 f[7] = 6。',
+        ];
         const f = new Array(A.length).fill(0);
         const frames = [];
         const snap = (o) =>
-          frames.push(Object.assign({ line: 3, i: -1, src: [], live: '', note: '' }, o, { f: f.slice() }));
-        snap({ line: 1, live: 'f[i] 是以第 i+1 枚结尾时，一套系统最多能拦截的枚数。', note: '' });
+          frames.push(
+            Object.assign({ line: 3, part: 1, i: -1, src: [], live: '', note: '' }, o, { f: f.slice() }),
+          );
+        snap({
+          line: 1,
+          part: 1,
+          live: 'f[i] 是以第 i+1 枚结尾时，一套系统最多能拦截的枚数。',
+          note: '输入 8 枚导弹的高度：389、207、155、300、299、170、158、65。第一问求最长不上升子序列，f 目前全为 0。',
+        });
         for (let i = 0; i < A.length; i++) {
           f[i] = 1;
           let bestJ = -1;
@@ -1698,32 +1819,316 @@ const diagrams = (() => {
           }
           snap({
             line: bestJ >= 0 ? 5 : 3,
+            part: 1,
             i,
             src: bestJ >= 0 ? [bestJ] : [],
             live: `f[${i}] = <b>${f[i]}</b>　（高度 ${A[i]}，${bestJ >= 0 ? '接在第 ' + (bestJ + 1) + ' 枚后面' : '从当前这一枚开始'}）`,
-            note: bestJ >= 0 ? `${A[bestJ]} ≥ ${A[i]}，可以接` : '还没有能接在前面的导弹，先把长度设为 1。',
+            note: NOTES1[i],
           });
         }
-        snap({ line: 7, i: -1, src: [], live: `第一问答案 = <b>${Math.max.apply(null, f)}</b>`, note: '' });
+        snap({
+          line: 7,
+          part: 1,
+          i: -1,
+          src: [],
+          live: `第一问答案 = <b>${Math.max.apply(null, f)}</b>`,
+          note: '所有 f 中最大的是 f[7] = 6，沿最优前驱得到 389 → 300 → 299 → 170 → 158 → 65，所以第一问答案为 6。',
+        });
+
+        const tails = [];
+        const sys = [];
+        const snap2 = (o) =>
+          frames.push(
+            Object.assign(
+              {
+                line: 8,
+                part: 2,
+                i: -1,
+                src: [],
+                cur: -1,
+                chosen: -1,
+                madeNew: false,
+                oldTail: null,
+                cands: [],
+                pair: null,
+                proof: '',
+                live: '',
+                note: '',
+              },
+              o,
+              { tails: tails.slice(), sys: sys.map((s) => s.slice()), f: f.slice() },
+            ),
+          );
+        snap2({
+          line: 8,
+          live: '第二问：最少要几套系统？每套系统的末尾高度用 lower_bound 维护。',
+          note: '每套只需记住上次的高度。用 lower_bound 找第一个不低于 v 的末尾：它能接住这一枚，也给更高的导弹留了机会。找不到才新开一套。',
+        });
+        for (let k = 0; k < A.length; k++) {
+          const v = A[k];
+          const oldTails = tails.slice();
+          const cands = [];
+          for (let t = 0; t < oldTails.length; t++) if (oldTails[t] >= v) cands.push(t);
+          let idx = 0;
+          while (idx < tails.length && tails[idx] < v) idx++;
+          const madeNew = idx === tails.length;
+          const oldTail = madeNew ? null : tails[idx];
+          if (madeNew) {
+            sys.push([]);
+            tails.push(v);
+          } else {
+            tails[idx] = v;
+          }
+          sys[idx].push(k);
+          const chosen = idx;
+          let live, note;
+          if (madeNew) {
+            live = `第 ${k + 1} 枚高度 ${v}：lower_bound 没找到末尾 ≥ ${v} 的系统 → 新开系统 ${chosen + 1}`;
+            note = `${oldTails.length ? `已有系统的末尾 ${oldTails.join('、')} 都低于 ${v}，拦不住更高的这一枚。` : '第一枚导弹到来，还没有启用任何系统。'}新开第 ${chosen + 1} 套，记下高度 ${v}。`;
+          } else if (cands.length > 1) {
+            live = `第 ${k + 1} 枚高度 ${v}：系统 ${cands.map((c) => c + 1).join('、')} 的末尾都 ≥ ${v}，选末尾最低的系统 ${chosen + 1}（${oldTail}）`;
+            note = `两套都能接。让末尾为 ${oldTail} 的系统来接，另一套仍能接住比 ${oldTail} 高的导弹。`;
+          } else {
+            live = `第 ${k + 1} 枚高度 ${v}：lower_bound 找到第一个末尾 ≥ ${v} 的系统 ${chosen + 1}（末尾 ${oldTail}）`;
+            note = `系统 ${chosen + 1} 的末尾从 ${oldTail} 改为 ${v}。之后它只能再接不高于 ${v} 的导弹。`;
+          }
+          snap2({
+            line: madeNew ? 11 : 12,
+            i: k,
+            cur: k,
+            chosen,
+            madeNew,
+            oldTail,
+            cands,
+            live,
+            note,
+          });
+        }
+        const PAIR = [1, 3];
+        snap2({
+          line: 14,
+          pair: PAIR,
+          proof: 'lower',
+          live: '严格上升的一对：207 → 300，不能分到同一套 → 至少需要 <b>2</b> 套',
+          note: '207 → 300 是严格上升的一对：第 2 枚 207 在第 4 枚 300 之前，且 207 < 300。一套系统内部必须不上升（前一枚 ≥ 后一枚），所以这两枚不能在同一套里，系统数至少为 2。',
+        });
+        snap2({
+          line: 15,
+          pair: PAIR,
+          proof: 'answer',
+          live: '第二问答案 = <b>2</b> 套系统：严格上升对 207→300 给出下界，实际两组给出上界',
+          note: '下界：207 → 300 严格上升，至少 2 套。上界：系统 1 为 389 → 207 → 155 → 65，系统 2 为 300 → 299 → 170 → 158，两组各自不上升并覆盖全部 8 枚，所以 2 套足够。下界 = 上界 = 2。',
+        });
         return { frames, vb: '0 0 600 330' };
       },
       draw(svg, f) {
         const A = [389, 207, 155, 300, 299, 170, 158, 65];
-        bars(svg, A, {
-          maxV: 389,
-          sub: f.f.map(function (v) {
-            return v ? 'f=' + v : '';
-          }),
-          style: function (i) {
-            if (i === f.i) return { fill: '#241a10', stroke: '#f0a24a', tc: '#ffd7a3', sw: 2.2 };
-            if (f.src.indexOf(i) >= 0) return { fill: '#0f2721', stroke: '#45c2a8', tc: '#9fe3d5', sw: 2 };
-            if (f.f[i] > 0) return { fill: '#0e1c1c', stroke: '#20403a', tc: '#8ad9c5' };
-            return {};
-          },
-        });
-        txc(svg, 300, 36, '高度', { class: 'ax' });
+        if (f.part !== 2) {
+          bars(svg, A, {
+            maxV: 389,
+            sub: f.f.map(function (v) {
+              return v ? 'f=' + v : '';
+            }),
+            style: function (i) {
+              if (i === f.i) return { fill: '#241a10', stroke: '#f0a24a', tc: '#ffd7a3', sw: 2.2 };
+              if (f.src.indexOf(i) >= 0)
+                return { fill: '#0f2721', stroke: '#45c2a8', tc: '#9fe3d5', sw: 2 };
+              if (f.f[i] > 0) return { fill: '#0e1c1c', stroke: '#20403a', tc: '#8ad9c5' };
+              return {};
+            },
+          });
+          txc(svg, 300, 36, '高度', { class: 'ax' });
+          return;
+        }
+
+        const sys = f.sys || [];
+        const tails = f.tails || [];
+        const pair = f.pair || null;
+        const proof = f.proof || '';
+        const CW = 260,
+          CH = 146,
+          GAPX = 20,
+          X0 = (600 - (2 * CW + GAPX)) / 2,
+          CY = 112;
+        const SYS_STYLE = [
+          { fill: '#0f2721', stroke: '#2f8f79', tc: '#9fe3d5' },
+          { fill: '#151a2c', stroke: '#7c8cff', tc: '#c3caff' },
+        ];
+        const CUR_STYLE = { fill: '#241a10', stroke: '#f0a24a', tc: '#ffd7a3', sw: 2 };
+        const PAIR_STYLE = { fill: '#3a1414', stroke: '#ff7b7b', tc: '#ffd0d0', sw: 2 };
+
+        if (proof === 'answer') {
+          txc(svg, 300, 32, '第二问答案：2 套系统', {
+            fill: '#ffd7a3',
+            'font-size': 15,
+            'font-weight': 700,
+          });
+        } else if (proof === 'lower') {
+          txc(svg, 300, 32, '第二问：为什么至少需要 2 套？', {
+            fill: '#ffd0d0',
+            'font-size': 15,
+            'font-weight': 700,
+          });
+        } else {
+          txc(svg, 300, 32, '第二问：最少几套系统？末尾高度用 lower_bound 维护', {
+            fill: '#c2cddc',
+            'font-size': 14,
+          });
+        }
+
+        if (!proof) {
+          txc(svg, 300, 58, 'tails：每套系统最后一枚的高度（严格上升）', {
+            fill: '#9fb3c8',
+            'font-size': 12,
+          });
+          if (!tails.length) {
+            rct(svg, 220, 66, 160, 32, { fill: '#111923', stroke: '#2e4256', 'stroke-dasharray': '4 4' });
+            txc(svg, 300, 87, 'tails 为空', { fill: '#7f93a8', 'font-size': 12.5 });
+          } else {
+            const tw = 124,
+              tg = 16,
+              total = tails.length * tw + (tails.length - 1) * tg,
+              tx0 = (600 - total) / 2;
+            tails.forEach(function (t, k) {
+              const x = tx0 + k * (tw + tg);
+              const isChosen = f.cur >= 0 && k === f.chosen;
+              const isCand = (f.cands || []).indexOf(k) >= 0;
+              let st = { fill: '#151d2a', stroke: '#2e4256' };
+              if (isCand) st = { fill: '#0f2721', stroke: '#2f8f79' };
+              if (isChosen) st = { fill: '#241a10', stroke: '#f0a24a', sw: 2 };
+              rct(svg, x, 66, tw, 32, st);
+              txc(svg, x + tw / 2, 87, '系统 ' + (k + 1) + '　末尾 ' + t, {
+                fill: isChosen ? '#ffd7a3' : '#cfd8e4',
+                'font-size': 12.5,
+              });
+            });
+          }
+        } else {
+          txc(
+            svg,
+            300,
+            58,
+            proof === 'answer'
+              ? '下界：严格上升的一对　上界：两套实际分组'
+              : '严格上升的一对（前面的更小）',
+            { fill: '#c2cddc', 'font-size': 12.5 },
+          );
+          if (pair) {
+            const x1 = 180,
+              x2 = 342,
+              pw = 78;
+            rct(svg, x1, 66, pw, 32, PAIR_STYLE);
+            txc(svg, x1 + pw / 2, 87, A[pair[0]], { fill: '#ffd0d0', 'font-size': 14, 'font-weight': 700 });
+            rct(svg, x2, 66, pw, 32, PAIR_STYLE);
+            txc(svg, x2 + pw / 2, 87, A[pair[1]], { fill: '#ffd0d0', 'font-size': 14, 'font-weight': 700 });
+            svg.appendChild(
+              E('line', { x1: 266, y1: 82, x2: 326, y2: 82, stroke: '#ff9f9f', 'stroke-width': 2 }),
+            );
+            svg.appendChild(E('path', { d: 'M 326 76 L 336 82 L 326 88 Z', fill: '#ff9f9f' }));
+          }
+        }
+
+        for (let s = 0; s < 2; s++) {
+          const x = X0 + s * (CW + GAPX);
+          if (s >= sys.length) {
+            rct(svg, x, CY, CW, CH, {
+              fill: '#0f141c',
+              stroke: '#2e4256',
+              'stroke-width': 1.2,
+              'stroke-dasharray': '6 6',
+            });
+            txc(svg, x + CW / 2, CY + CH / 2, '空位 · 还没有第 ' + (s + 1) + ' 套', {
+              fill: '#64788f',
+              'font-size': 13,
+            });
+            continue;
+          }
+          const st = SYS_STYLE[s % SYS_STYLE.length];
+          const chosenSys = !proof && f.cur >= 0 && f.chosen === s;
+          rct(svg, x, CY, CW, CH, {
+            fill: '#101923',
+            stroke: chosenSys ? '#f0a24a' : st.stroke,
+            'stroke-width': chosenSys ? 2.2 : 1.4,
+          });
+          txc(svg, x + 14, CY + 24, '系统 ' + (s + 1), {
+            'text-anchor': 'start',
+            fill: st.tc,
+            'font-size': 13.5,
+            'font-weight': 700,
+          });
+          txc(svg, x + CW - 14, CY + 24, '末尾 ' + tails[s], {
+            'text-anchor': 'end',
+            fill: chosenSys ? '#ffd7a3' : '#cfd8e4',
+            'font-size': 12.5,
+          });
+          const list = sys[s];
+          const chipW = Math.min(48, (CW - 44 - (list.length - 1) * 8) / list.length);
+          const totalW = list.length * chipW + (list.length - 1) * 8;
+          const cx0 = x + (CW - totalW) / 2;
+          list.forEach(function (idx, j) {
+            const cx = cx0 + j * (chipW + 8);
+            let cst = { fill: st.fill, stroke: st.stroke, tc: st.tc };
+            if (proof && pair && pair.indexOf(idx) >= 0) cst = PAIR_STYLE;
+            else if (!proof && f.cur >= 0 && idx === f.cur) cst = CUR_STYLE;
+            rct(svg, cx, CY + 42, chipW, 52, cst);
+            txc(svg, cx + chipW / 2, CY + 58, '#' + (idx + 1), { fill: '#9fb3c8', 'font-size': 10.5 });
+            txc(svg, cx + chipW / 2, CY + 80, A[idx], {
+              fill: cst.tc,
+              'font-size': 14.5,
+              'font-weight': 700,
+            });
+          });
+          if (list.length) {
+            const seq = list
+              .map(function (idx) {
+                return A[idx];
+              })
+              .join(' → ');
+            txc(svg, x + CW / 2, CY + 124, seq, { fill: '#8fa3b8', 'font-size': 11.5 });
+          }
+        }
+
+        let cap1 = '',
+          cap2 = '';
+        if (proof === 'answer') {
+          cap1 = '下界 2：严格上升对 207 → 300 不能同组';
+          cap2 = '上界 2：两套实际分组覆盖全部 8 枚　⇒ 答案 2';
+        } else if (proof === 'lower') {
+          cap1 = '第 2 枚 207 在 300（第 4 枚）之前，且 207 < 300';
+          cap2 = '同一套要求不上升，所以这一对必须分属两套 ⇒ 至少 2 套';
+        } else if (f.cur >= 0) {
+          const v = A[f.cur];
+          if (f.madeNew) {
+            cap1 = '第 ' + (f.cur + 1) + ' 枚 = ' + v + '：没有末尾 ≥ ' + v + ' 的系统';
+            cap2 = '→ 新开系统 ' + (f.chosen + 1) + '，末尾高度记为 ' + v;
+          } else if (f.cands && f.cands.length > 1) {
+            const names = f.cands
+              .map(function (c) {
+                return '系统 ' + (c + 1);
+              })
+              .join('、');
+            cap1 = '第 ' + (f.cur + 1) + ' 枚 = ' + v + '：' + names + ' 的末尾都 ≥ ' + v + '，都能接';
+            cap2 = '选末尾最低的系统 ' + (f.chosen + 1) + '（' + f.oldTail + ' → ' + v + '）';
+          } else {
+            cap1 =
+              '第 ' +
+              (f.cur + 1) +
+              ' 枚 = ' +
+              v +
+              '：lower_bound 找到第一个末尾 ≥ ' +
+              v +
+              ' 的系统 ' +
+              (f.chosen + 1);
+            cap2 = '它是能接且末尾最低的一套（末尾 ' + f.oldTail + ' → ' + v + '）';
+          }
+        } else {
+          cap1 = '按输入顺序处理每枚导弹，用 lower_bound 找第一个末尾 ≥ 当前高度的系统';
+          cap2 = '这个系统就是能接且末尾最低的一套；找不到就新开一套';
+        }
+        txc(svg, 300, 286, cap1, { fill: '#c2cddc', 'font-size': 12.5 });
+        txc(svg, 300, 308, cap2, { fill: '#9fb3c8', 'font-size': 12 });
       },
-      btitle: '序列 + f 值',
+      btitle: '单套上限与最少系统数',
     },
     p1223: {
       id: 'P1223',
@@ -1764,7 +2169,7 @@ const diagrams = (() => {
             t: t,
             sum: sum,
             live: `第 ${i + 1} 位是 ${A.indexOf(S[i]) + 1} 号（${S[i]} 秒）等了 <b>${t}</b> 秒，累计 ${sum}`,
-            note: '',
+            note: `先把前面 ${i} 人占用的 ${t} 秒计入等待，再加自己的 ${S[i]} 秒。${i + 1 < S.length ? '下一位要等 ' + (t + S[i]) + ' 秒。' : '已经没有下一位了。'}`,
           });
           t += S[i];
         }
@@ -1774,7 +2179,7 @@ const diagrams = (() => {
           t: t,
           sum: sum,
           live: `总等待 ${sum} 秒，平均 <b>${(sum / S.length).toFixed(2)}</b> 秒`,
-          note: '',
+          note: '0 + 1 + 4 + 9 + 19 = 33。除以 5 人得到 6.60 秒，注意输出保留两位小数。',
         });
         return { frames, vb: '0 0 600 320' };
       },
@@ -1821,6 +2226,13 @@ const diagrams = (() => {
       build() {
         const A = [186, 186, 150, 200, 160, 130, 197, 220],
           n = A.length;
+        const explain = (i, step, scores) => {
+          const choices = A.map((v, j) => j).filter((j) => (j - i) * step > 0 && A[j] < A[i]);
+          const j = choices.find((j) => scores[j] + 1 === scores[i]);
+          return j === undefined
+            ? `第 ${i + 1} 人（${A[i]}）${step === -1 ? '左' : '右'}边没有更矮的同学，只数自己，长度为 1。`
+            : `在${step === -1 ? '左' : '右'}边更矮的人中，选第 ${j + 1} 人（${A[j]}），他的最优长度为 ${scores[j]}。加上当前的 ${A[i]} 就是 ${scores[i]}。`;
+        };
         const L = new Array(n).fill(1),
           R = new Array(n).fill(1);
         const frames = [];
@@ -1831,15 +2243,37 @@ const diagrams = (() => {
               R: R.slice(),
             }),
           );
-        snap({ line: 1, pass: 'L', live: '第一遍：从左往右算「以 i 结尾的上升子序列」', note: '' });
+        snap({
+          line: 1,
+          pass: 'L',
+          live: '第一遍：从左往右算「以 i 结尾的上升子序列」',
+          note: '先给每人记 1，因为只选自己也能成队。相等的人不能接到同一上坡。',
+        });
         for (let i = 0; i < n; i++) {
           for (let j = 0; j < i; j++) if (A[j] < A[i] && L[j] + 1 > L[i]) L[i] = L[j] + 1;
-          snap({ line: 4, i: i, pass: 'L', live: `L[${i}] = <b>${L[i]}</b>`, note: '' });
+          snap({
+            line: i === 0 ? 1 : 4,
+            i: i,
+            pass: 'L',
+            live: `L[${i}] = <b>${L[i]}</b>`,
+            note: explain(i, -1, L),
+          });
         }
-        snap({ line: 5, pass: 'R', live: '第二遍：从右往左算「以 i 开头的下降子序列」', note: '' });
+        snap({
+          line: 5,
+          pass: 'R',
+          live: '第二遍：从右往左算「以 i 开头的下降子序列」',
+          note: '从最右边往回看：当前人右侧有哪些更矮的人，可以作为下一个？',
+        });
         for (let i = n - 1; i >= 0; i--) {
           for (let j = n - 1; j > i; j--) if (A[j] < A[i] && R[j] + 1 > R[i]) R[i] = R[j] + 1;
-          snap({ line: 7, i: i, pass: 'R', live: `R[${i}] = <b>${R[i]}</b>`, note: '' });
+          snap({
+            line: i === n - 1 ? 5 : 7,
+            i: i,
+            pass: 'R',
+            live: `R[${i}] = <b>${R[i]}</b>`,
+            note: explain(i, 1, R),
+          });
         }
         let best = 0,
           bi = 0;
@@ -1853,7 +2287,7 @@ const diagrams = (() => {
           i: bi,
           pass: 'S',
           live: `最高点选第 ${bi + 1} 人 → 留下 ${best} 人 → 出列 <b>${n - best}</b> 人`,
-          note: '',
+          note: `两边都计入峰顶，所以能留 ${L[bi]} + ${R[bi]} − 1 = ${best} 人，例如 186、200、160、130。`,
         });
         return { frames, vb: '0 0 600 340', answer: best };
       },
@@ -1902,94 +2336,250 @@ const diagrams = (() => {
         'void qsort(int l, int r) {',
         '  if (l >= r) return;',
         '  int p = a[r], i = l;',
-        '  for (int j = l; j < r; j++)',
-        '    if (a[j] < p) { swap(a[i], a[j]); i++; }',
+        '  for (int j=l; j<r; ++j) { if (a[j]>=p) continue;',
+        '    swap(a[i], a[j]); ++i; }',
         '  swap(a[i], a[r]);   // 基准归位',
         '  qsort(l, i - 1);  qsort(i + 1, r);',
+        '  return;  // 两侧都已排好',
         '}',
       ],
       build() {
         const a = [5, 3, 8, 1, 9, 2];
+        const n = a.length;
         const frames = [];
+        let done = [];
+        const mark = (idx) => {
+          if (done.indexOf(idx) < 0) done = done.concat(idx).sort((x, y) => x - y);
+        };
         const snap = (o) =>
           frames.push(
-            Object.assign({ line: 4, j: -1, i: -1, p: 5, live: '', note: '' }, o, { a: a.slice() }),
+            Object.assign({ line: 4, j: -1, i: -1, p: -1, l: 0, r: n - 1, live: '', note: '' }, o, {
+              a: a.slice(),
+              done: done.slice(),
+            }),
           );
-        const pivot = a[a.length - 1];
-        snap({ line: 3, p: pivot, i: 0, j: 0, live: `取最后一个 ${pivot} 当基准`, note: '' });
-        let i = 0;
-        for (let j = 0; j < a.length - 1; j++) {
-          if (a[j] < pivot) {
-            const tmp = a[i];
-            a[i] = a[j];
-            a[j] = tmp;
+
+        function sort(l, r) {
+          if (l >= r) {
+            const empty = l > r;
+            if (!empty) mark(l);
             snap({
-              line: 5,
-              p: pivot,
-              i: i + 1,
-              j: j,
-              live: `${a[i]} < ${pivot} → 换到前面，i = ${i + 1}`,
-              note: '',
+              line: 2,
+              l,
+              r,
+              i: -1,
+              j: -1,
+              p: -1,
+              live: empty ? `区间 [${l}, ${r}] 为空，直接返回` : `区间 [${l}, ${l}] 只剩 ${a[l]}，直接返回`,
+              note: empty
+                ? `l = ${l} > r = ${r}，空区间直接返回，不会访问任何数组元素`
+                : `l = r = ${l}，单元素天然有序，a[${l}] = ${a[l]} 直接归位`,
             });
-            i++;
-          } else {
-            snap({ line: 4, p: pivot, i: i, j: j, live: `${a[j]} ≥ ${pivot} → 留在右边`, note: '' });
+            return;
           }
+
+          const p = a[r];
+          let i = l;
+          snap({
+            line: 3,
+            l,
+            r,
+            p,
+            i,
+            j: l,
+            live: `取最后一个 ${p} 当基准`,
+            note: `当前范围是下标 [${l}, ${r}]，末尾 a[${r}] = ${p} 当基准；i = ${l} 指向小值区第一个空位，紫色区还没扫描`,
+          });
+
+          for (let j = l; j < r; j++) {
+            if (a[j] < p) {
+              const small = a[j],
+                old = a[i];
+              a[i] = a[j];
+              a[j] = old;
+              snap({
+                line: 5,
+                l,
+                r,
+                p,
+                i: i + 1,
+                j,
+                live: `${small} < ${p} → 换到前面，i = ${i + 1}`,
+                note: `${
+                  j === i
+                    ? `a[${j}] = ${small} 小于基准，与自身交换（位置不变）`
+                    : `a[${j}] = ${small} 小于基准，与 a[${i}] 交换`
+                }；左侧小值区扩大，i 来到 ${i + 1}`,
+              });
+              i++;
+            } else {
+              snap({
+                line: 4,
+                l,
+                r,
+                p,
+                i,
+                j,
+                live: `${a[j]} ≥ ${p} → 留在右边`,
+                note: `扫描 a[${j}] = ${a[j]}：不小于基准 ${p}，留在右边；${
+                  j + 1 < r ? '紫色区是还没扫描的元素' : '区间内只剩最右的基准'
+                }`,
+              });
+            }
+          }
+
+          const old = a[i];
+          a[i] = a[r];
+          a[r] = old;
+          mark(i);
+          snap({
+            line: 6,
+            l,
+            r,
+            p,
+            i,
+            j: r,
+            live: `基准 ${p} 归位到第 ${i + 1} 位`,
+            note: `交换 a[${i}] 与 a[${r}]：${p} 左边全小于它，右边全不小于它，下标 ${i} 最终确定`,
+          });
+          snap({
+            line: 7,
+            l,
+            r,
+            p,
+            i,
+            j: -1,
+            live: '左边全 < 基准，右边全 ≥ 基准，两半各自递归',
+            note: `按代码顺序递归 qsort(${l}, ${i - 1})，再 qsort(${i + 1}, ${r})`,
+          });
+
+          sort(l, i - 1);
+          sort(i + 1, r);
         }
-        const tmp = a[i];
-        a[i] = a[a.length - 1];
-        a[a.length - 1] = tmp;
+
+        sort(0, n - 1);
         snap({
-          line: 6,
-          p: pivot,
-          i: i,
-          j: a.length - 1,
-          live: `基准 ${pivot} 归位到第 ${i + 1} 位`,
-          note: '',
-        });
-        snap({
-          line: 7,
-          p: pivot,
-          i: i,
+          line: 8,
+          l: 0,
+          r: n - 1,
+          i: -1,
           j: -1,
-          live: '左边全 < 基准，右边全 ≥ 基准，两半各自递归',
-          note: '',
+          p: -1,
+          live: `排序完成：${a.join(' ')}`,
+          note: '所有递归调用都已返回，6 个元素全部归位；空区间和单元素区间都没有再划分',
         });
-        return { frames, vb: '0 0 600 320' };
+        return { frames, vb: '0 0 600 344' };
       },
       draw(svg, f) {
+        const n = f.a.length,
+          W = Math.min(56, (470 - (n - 1) * 10) / n),
+          GAP = 10,
+          total = n * W + (n - 1) * GAP,
+          X0 = (600 - total) / 2;
+        const done = f.done || [];
+
+        if (f.line >= 2 && f.line <= 7 && f.l <= f.r) {
+          svg.appendChild(
+            E('rect', {
+              x: X0 + f.l * (W + GAP) - 5,
+              y: 72,
+              width: (f.r - f.l) * (W + GAP) + W + 10,
+              height: 234,
+              rx: 10,
+              fill: 'none',
+              stroke: '#7c8cff',
+              'stroke-width': 1.3,
+              'stroke-dasharray': '5 5',
+              opacity: 0.65,
+            }),
+          );
+        }
+
+        const statusOf = (i) => {
+          const isDone = done.indexOf(i) >= 0;
+          const placedPivot = (f.line === 6 || f.line === 7) && i === f.i;
+          if (f.line === 8) return isDone ? '已归位' : '待排序';
+          if (placedPivot) return '基准';
+          if (isDone) return '已归位';
+          if (f.line === 2) return '待排序';
+          if (i >= f.l && i <= f.r) {
+            if (f.line === 3) {
+              if (i === f.r) return '基准';
+              if (i === f.j) return '起点';
+              return '未扫描';
+            }
+            if (f.line === 4) {
+              if (i === f.j) return '比较中';
+              if (i === f.r) return '基准';
+              if (i > f.j) return '未扫描';
+              if (i < f.i) return '小于基准';
+              return '留在右边';
+            }
+            if (f.line === 5) {
+              if (i === f.j) return '刚交换';
+              if (i === f.r) return '基准';
+              if (i > f.j) return '未扫描';
+              if (i < f.i) return '小于基准';
+              return '留在右边';
+            }
+            if (f.line === 6) {
+              if (i < f.i) return '小于基准';
+              return '留在右边';
+            }
+            if (f.line === 7) return '待递归';
+          }
+          return '待排序';
+        };
+
+        const styleOf = (st) => {
+          if (st === '已归位') return { fill: '#0f2721', stroke: '#2f8f79', tc: '#9fe3d5' };
+          if (st === '基准')
+            return f.line === 6 || f.line === 7
+              ? { fill: '#241a10', stroke: '#f0a24a', tc: '#ffd7a3', sw: 2.4 }
+              : { fill: '#221a12', stroke: '#c98a4a', tc: '#ffd7a3', sw: 1.8 };
+          if (st === '起点' || st === '比较中' || st === '刚交换')
+            return { fill: '#241a10', stroke: '#f0a24a', tc: '#ffd7a3', sw: 2.2 };
+          if (st === '小于基准') return { fill: '#0e1c1c', stroke: '#20403a', tc: '#8ad9c5' };
+          if (st === '未扫描') return { fill: '#151a2c', stroke: '#7c8cff', tc: '#c3caff' };
+          if (st === '留在右边') return {};
+          return { fill: '#111923', stroke: '#263547', tc: '#8794a8' };
+        };
+
+        const st = f.a.map(function (_, i) {
+          return statusOf(i);
+        });
         bars(svg, f.a, {
           maxV: 9,
+          baseY: 250,
+          zeroBased: true,
+          sub: st,
           style: function (i) {
-            const n = f.a.length;
-            if (f.line >= 6 && i === f.i)
-              return { fill: '#241a10', stroke: '#f0a24a', tc: '#ffd7a3', sw: 2.4 };
-            if (f.line < 6 && i === f.j)
-              return { fill: '#241a10', stroke: '#f0a24a', tc: '#ffd7a3', sw: 2.2 };
-            if (i < f.i) return { fill: '#0f2721', stroke: '#2f8f79', tc: '#9fe3d5' };
-            if (f.line < 6 && i > f.j && i < n - 1)
-              return { fill: '#151a2c', stroke: '#7c8cff', tc: '#c3caff' };
-            return {};
+            return styleOf(st[i]);
           },
         });
-        txc(
-          svg,
-          300,
-          36,
-          f.line >= 6
-            ? `基准 ${f.p} 已归位，左右两边还要分别排序`
-            : `基准 = ${f.p}　绿色 = 已换到左边　紫色 = 还没比`,
-          { fill: '#c2cddc', 'font-size': 12.5 },
-        );
-        txc(
-          svg,
-          300,
-          300,
-          f.line >= 6 ? '橙色标出基准的最终位置' : '橙色是当前比较的位置，最右一项是基准',
-          { class: 'ax' },
-        );
+
+        let head;
+        if (f.line === 8) head = `排序完成：${f.a.join(' ')}`;
+        else if (f.line === 2) {
+          head =
+            f.l > f.r
+              ? `区间 [${f.l}, ${f.r}] 为空 → 直接返回`
+              : `区间 [${f.l}, ${f.l}] 只剩 1 个元素 → 直接返回`;
+        } else {
+          const rng = `当前范围 [${f.l}, ${f.r}]`;
+          if (f.line === 3) head = `${rng}　取末尾 ${f.p} 当基准`;
+          else if (f.line === 4) head = `${rng}　比较 a[${f.j}] = ${f.a[f.j]} 与基准 ${f.p}`;
+          else if (f.line === 5) head = `${rng}　${f.a[f.i - 1]} < ${f.p} → 交换到前面，i = ${f.i}`;
+          else if (f.line === 6) head = `${rng}　基准 ${f.p} 归位到下标 ${f.i}`;
+          else head = `${rng}　基准 ${f.p} 已归位，两半准备递归`;
+        }
+        txc(svg, 300, 36, head, { fill: '#c2cddc', 'font-size': 12.5 });
+        txc(svg, 300, 326, '虚线框 = 当前范围　橙 = 基准 / 当前　绿 = 已归位　紫 = 未扫描　青 = 小于基准', {
+          class: 'ax',
+          'font-size': 11,
+        });
       },
-      btitle: '一次划分 · 基准归位',
+      btitle: '递归划分 · 全部归位',
     },
   };
   return new Map(Object.values(PROBLEMS).map((p) => [Number(p.id.slice(1)), p]));

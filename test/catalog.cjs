@@ -63,13 +63,13 @@ for (const [index, r] of rows.entries()) {
     assert(model.frames.length >= 2 && model.vb.split(' ').length === 4, pid);
     for (const f of model.frames) {
       assert(Number.isInteger(f.line) && text(d.code[f.line - 1]), pid + ' line ' + f.line);
-      assert(text(f.note) || text(f.live), pid);
+      assert(text(f.note), pid + ' missing explanation');
     }
     totals[r.kind] += model.frames.length;
   }
 }
 assert.deepEqual(counts, { 互动精讲: 1, 代码联动: 13, 样例推演: 157, 关键步骤: 29 });
-assert.deepEqual(totals, { 互动精讲: 7, 代码联动: 323, 样例推演: 665, 关键步骤: 87 });
+assert.deepEqual(totals, { 互动精讲: 7, 代码联动: 350, 样例推演: 665, 关键步骤: 87 });
 console.log(
-  'PASS: 200 unique problems in numeric order, 8 difficulty bands, 4 lesson formats, 1,082 steps',
+  'PASS: 200 unique problems in numeric order, 8 difficulty bands, 4 archive formats, 1,109 archive steps',
 );

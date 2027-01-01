@@ -42,7 +42,7 @@ const url = pathToFileURL(path.resolve('../docs/index.html')).href;
       if (ov.length) errs.push([p.viewportSize().width, name, ov]);
     };
     const wides = [1440, 1100, 1024, 885, 851, 850, 775, 681, 680, 520, 420, 390, 375, 360, 320];
-    assert.equal(await sel('#books a').count(), 200);
+    assert.equal(await sel('#books a').count(), 15);
     await snap('catalog');
     await click('#books [data-pid=P1115]');
     await sel('#scene').waitFor();

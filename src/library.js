@@ -1,10 +1,21 @@
 // The URL distinguishes the directory, a specific problem/step and P1115 custom-array replays.
 const byPid = new Map(library.rows.map((r) => ['P' + r.id, r]));
-const kindNames = ['互动精讲', '代码联动', '样例推演', '关键步骤'];
+// Keep the complete archive for legacy replays and feedback subjects. Only explicitly
+// published lessons with a matching animation and a teaching pack enter search.
+const shelf = published.map((id) => {
+  const r = byPid.get('P' + id);
+  if (!r || (id !== 1115 && (!packages[id] || !diagrams.has(id)))) throw Error('未就绪的课堂 P' + id);
+  if (id === 1115) return r;
+  const entry = { ...r, kind: '代码联动' };
+  byPid.set('P' + id, entry);
+  return entry;
+});
+const kindNames = ['互动精讲', '代码联动'].filter((k) => shelf.some((r) => r.kind === k));
+const hasLevel = (l) => shelf.some((r) => r.level === l);
 const levelChip = (n) =>
   `<span class="grade" style="--grade:${library.colors[n]}" title="${library.tones[n]}色 · ${library.labels[n]}"><i></i>${library.labels[n]}</span>`;
 const normSearch = (s) => s.normalize('NFKC').toUpperCase().replace(/\s+/g, '');
-const lookupData = library.rows.map((r) => ({
+const lookupData = shelf.map((r) => ({
   r,
   text: normSearch([`P${r.id}`, r.name, r.fullName, r.tag, r.topic, r.kind].join(' ')),
 }));
@@ -14,11 +25,12 @@ let currentLesson = null,
   restoring = false;
 let filter = { q: '', l: 0, t: '', k: '' },
   savedScroll = 0;
-function lessonLength(pid) {
+function lessonLength(pid, example) {
   const r = byPid.get(pid);
   if (!r) return 0;
   if (r.id === 1115) return official.length;
-  return r.frames?.length ?? r.steps?.length ?? diagrams.get(r.id)?.build().frames.length ?? 0;
+  if (example != null && !packages[r.id]?.cases?.some((c) => c.key === example)) return 0;
+  return diagrams.get(r.id)?.build(example).frames.length ?? r.frames?.length ?? r.steps?.length ?? 0;
 }
 function catalogHash() {
   const p = new URLSearchParams();
@@ -35,10 +47,10 @@ function setLocation(hash, replace = false) {
     /* file: viewers can restrict history updates */
   }
 }
-const readerHash = (id, i) => `#P${id}&step=${i + 1}`;
+const readerHash = (id, i, example) => `#P${id}&step=${i + 1}${example ? '&case=' + example : ''}`;
 function studyHash() {
   if (view === 'learn') return `#a=${data().join(',')}&step=${step + 1}`;
-  if (view === 'reader') return readerHash(reader.row.id, reader.i);
+  if (view === 'reader') return readerHash(reader.row.id, reader.i, reader.example);
   return '';
 }
 function syncStudyLink() {
@@ -51,7 +63,8 @@ const backButton = () =>
 function resumeLesson() {
   if (!currentLesson) return navigate('catalog');
   if (currentLesson.id === 1115) navigate('learn');
-  else openReader(currentLesson, reader?.i || 0);
+  else if (reader?.row === currentLesson) navigate('reader');
+  else openLesson(currentLesson.id);
 }
 function navigate(route) {
   stop();
@@ -116,22 +129,28 @@ function loadHash() {
       }
       return;
     }
-    const m = /^#P(\d+)(?:&step=(\d+))?$/i.exec(hash);
+    const m = /^#P(\d+)(?:&step=(\d+))?(?:&case=([a-z]+))?$/i.exec(hash);
     if (m && byPid.has('P' + m[1])) {
       const pid = 'P' + m[1],
         start = m[2] === undefined ? undefined : Number(m[2]) - 1;
-      if (start !== undefined && (start < 0 || start >= lessonLength(pid))) {
+      if (!published.includes(+m[1]) && start === undefined) {
+        navigate('catalog');
+        toast('这道题正在打磨，暂未开放学习。');
+        return;
+      }
+      const length = lessonLength(pid, m[3]);
+      if (!length || (start !== undefined && (start < 0 || start >= length))) {
         openLesson(+m[1]);
         toast('回放步骤无效，已回到这道题。');
-      } else openLesson(+m[1], start);
+      } else openLesson(+m[1], start, m[3]);
       return;
     }
     const f = new URLSearchParams(hash.startsWith('#find:') ? hash.slice(6) : '');
     const l = Number(f.get('l'));
     const next = {
       q: (f.get('q') || '').slice(0, 80),
-      l: Number.isInteger(l) && l > 0 && l < library.labels.length ? l : 0,
-      t: library.rows.some((r) => r.topic === f.get('t')) ? f.get('t') : '',
+      l: Number.isInteger(l) && hasLevel(l) ? l : 0,
+      t: shelf.some((r) => r.topic === f.get('t')) ? f.get('t') : '',
       k: kindNames.includes(f.get('k')) ? f.get('k') : '',
     };
     if (JSON.stringify(filter) !== JSON.stringify(next)) savedScroll = 0;
@@ -144,19 +163,24 @@ function loadHash() {
 }
 function renderCatalog() {
   if (!$('lookup')) {
-    const n = library.rows.length;
-    const topics = [...new Set(library.rows.map((r) => r.topic))].sort((a, b) =>
-      a.localeCompare(b, 'zh-CN'),
-    );
-    $('catalog').innerHTML = `<div class="libHead"><div><h1>洛谷题库 <small>${n} 道</small></h1></div>
+    const n = shelf.length;
+    const topics = [...new Set(shelf.map((r) => r.topic))].sort((a, b) => a.localeCompare(b, 'zh-CN'));
+    $('catalog').innerHTML = `<div class="libHead"><div><h1>洛谷题库 <small>${n} 道精讲</small></h1></div>
  <label class="libSearch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/></svg><input type="search" id="lookup" maxlength="80" aria-label="搜题号、题名或算法" placeholder="搜题号、题名或算法" autocomplete="off" spellcheck="false"></label></div>
  <section class="paper filters" aria-label="筛选题目">
- <div class="filterline"><strong>难度</strong><div id="levels" class="chips">${library.labels.map((label, i) => `<button data-act="level" data-no="${i}" style="--grade:${library.colors[i]}" ${i ? `title="${library.tones[i]}色 · ${label}"` : ''}>${i ? '<i></i>' : ''}${label}<small>${i ? library.rows.filter((r) => r.level === i).length : n}</small></button>`).join('')}</div></div>
- <div class="filterline"><strong>形式</strong><div class="chips" id="kinds">${['全部', ...kindNames].map((k, i) => `<button data-act="kind" data-no="${i}">${k}${i ? `<small>${library.rows.filter((r) => r.kind === k).length}</small>` : ''}</button>`).join('')}</div>
+ <div class="filterline"><strong>难度</strong><div id="levels" class="chips" aria-label="按难度筛选">${library.labels.map((label, i) => (i && !hasLevel(i) ? '' : `<button data-act="level" data-no="${i}" style="--grade:${library.colors[i]}" ${i ? `title="${library.tones[i]}色 · ${label}"` : ''}>${i ? '<i></i>' : ''}${label}<small>${i ? shelf.filter((r) => r.level === i).length : n}</small></button>`)).join('')}</div>
+ <details id="colorGuide"><summary>难度颜色说明</summary><div>${library.labels
+   .slice(1)
+   .map(
+     (label, j) =>
+       `<span style="--grade:${library.colors[j + 1]}"><i></i>${library.tones[j + 1]}色 · ${esc(label)}</span>`,
+   )
+   .join('')}</div></details></div>
+ <div class="filterline"><strong>形式</strong><div class="chips" id="kinds">${['全部', ...kindNames].map((k, i) => `<button data-act="kind" data-no="${i}">${k}${i ? `<small>${shelf.filter((r) => r.kind === k).length}</small>` : ''}</button>`).join('')}</div>
  <select id="libTopic" aria-label="算法分类"><option value="">全部算法</option>${topics.map((t) => `<option>${esc(t)}</option>`).join('')}</select></div></section>
  <div class="listTop"><output id="matches" aria-live="polite"></output><button data-act="clearFilter" class="link">${ic('reset')}重置筛选</button></div>
  <section class="paper shelf"><div class="bookRow bookLabel" aria-hidden="true"><span>题号 ↑</span><span>题目</span><span>难度</span><span>算法</span><span>形式</span><span></span></div><div id="books"></div>
- <div id="emptyBooks" hidden><b>没有找到匹配的题目</b><p>试试其他题号、题名或算法。</p>${button('clearFilter', '清除筛选', 'reset')}${button('toFeedback', '推荐题目', 'pen', 'btn primary')}</div></section>
+ <div id="emptyBooks" hidden><b>没有找到匹配的题目</b><p>这里只展示有完整教学动画的题。可以换个关键词，或推荐你想学的题目。</p>${button('clearFilter', '清除筛选', 'reset')}${button('toFeedback', '推荐题目', 'pen', 'btn primary')}</div></section>
  <button type="button" data-act="top" class="backtop link">回到顶部 ↑</button>`;
     $('lookup').oninput = () => {
       filter.q = $('lookup').value;
@@ -196,32 +220,53 @@ function applyFilters() {
     )
     .join('');
   $('matches').textContent =
-    `${hits.length === library.rows.length ? '全部题目' : '筛选结果'} · ${hits.length} 道`;
+    `${hits.length === shelf.length ? '全部题目' : '筛选结果'} · ${hits.length} 道`;
   $('emptyBooks').hidden = !!hits.length;
   $('catalog').querySelector('[data-act=clearFilter]').hidden = !catalogHash();
   setLocation(catalogHash(), true);
 }
-function openLesson(id, start) {
+function openLesson(id, start, example) {
   if (id === 1115) {
     openScene(0, start ?? 3);
     return;
   }
   const row = byPid.get('P' + id);
-  if (row) openReader(row, start ?? 0);
+  if (!row) return;
+  // Old P1002 drafts used five selected cells on a 2x2 board, not consecutive frames.
+  if (id === 1002 && !example && start != null && start < 5) {
+    const [i, j] = [
+      [0, 0],
+      [0, 1],
+      [1, 1],
+      [1, 2],
+      [2, 2],
+    ][start];
+    example = 'old';
+    start = diagrams.get(id).build(example).at(i, j).write;
+  }
+  openReader(row, start, example);
 }
-function openReader(row, i) {
+function openReader(row, start, example) {
   const diagram = diagrams.get(row.id),
-    model = diagram?.build();
-  reader = { row, i, diagram, model, frames: model?.frames || row.frames || row.steps };
+    model = diagram?.build(example);
+  reader = {
+    row,
+    i: start ?? model?.first ?? 0,
+    diagram,
+    model,
+    example: model?.example?.key,
+    frames: model?.frames || row.frames || row.steps,
+  };
   navigate('reader');
 }
 function renderReader() {
   const { row: r, frames, diagram, model } = reader;
+  const pack = packages[r.id];
   const controls = `<div class="readerControls"><button class="iconbtn" aria-label="上一步" data-act="bookPrev">${ic('prev')}</button><button class="play" aria-label="播放" data-act="bookPlay">${ic('play')}</button><button class="iconbtn" aria-label="下一步" data-act="bookNext">${ic('next')}</button><input type="range" id="bookScrub" aria-label="选择步骤" min="0" max="${frames.length - 1}" value="0"><output id="bookPos"></output><button data-act="bookRate" class="speed">${speed}×</button></div>`;
   let stage, side;
   if (diagram) {
-    stage = `<div class="svgWrap"><svg id="bookSVG" data-zoom="fit" viewBox="${model.vb}" role="img" aria-label="${esc(diagram.btitle)}"></svg></div><button type="button" class="link zoomDiagram" data-act="zoomDiagram" aria-pressed="false">放大图解</button><div class="bookLive" id="bookLive"></div>`;
-    side = `<section class="paper linkedCode"><h2>${ic('code')}对应代码 <small>核心片段</small></h2><pre id="bookCode">${diagram.code.map((l, k) => `<span><i>${k + 1}</i><code>${esc(l)}</code></span>`).join('')}</pre></section>`;
+    stage = stageHTML(r.id, diagram, model);
+    side = codeHTML(r.id, pack, diagram, frames);
   } else if (r.frames) {
     stage = `<div id="cells" style="--cols:${r.cols.length}"></div>`;
     side = `<section class="paper traceTable"><h2>${ic('history')}逐步对照</h2><div class="traceScroll"><table><thead><tr>${['步骤', ...r.cols].map((c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${r.frames.map(([values], i) => `<tr><td>${button('bookJump', String(i + 1), '', '', i)}</td>${values.map((v) => `<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>`;
@@ -229,16 +274,23 @@ function renderReader() {
     stage = `<ol id="stepList">${r.steps.map((str, j) => `<li>${button('bookJump', String(j + 1), '', '', j)}<span>${esc(str)}</span></li>`).join('')}</ol>`;
     side = '';
   }
-  const hint = r.tip
-    ? `<section class="paper tipbox"><h2>${ic('bulb')}思路提示</h2><p>${esc(r.tip)}</p>${r.check ? `<details><summary>核对这组数据</summary><p>${esc(r.check)}</p></details>` : ''}</section>`
-    : '';
+  const hint =
+    !pack && r.tip
+      ? `<section class="paper tipbox"><h2>${ic('bulb')}思路提示</h2><p>${esc(r.tip)}</p>${r.check ? `<details><summary>核对这组数据</summary><p>${esc(r.check)}</p></details>` : ''}</section>`
+      : '';
   $('other').innerHTML =
     `<div class="crumbs">${button('catalog', '返回题库', 'left', 'link')}${publicLink('https://www.luogu.com.cn/problem/P' + r.id, '洛谷原题')}</div>
  <div class="heading bookHeading"><h1><span>P${r.id}</span> ${esc(r.name)}</h1>${levelChip(r.level)}<span class="topic">${esc(r.tag)}</span><small>${r.kind}</small></div>
- <section class="paper readerTask">${r.task ? `<p><b>题意</b>${esc(r.task)}</p>` : ''}<p><b>本次推演</b>${esc(r.q)}</p></section>
- <div class="readerGrid ${diagram ? 'diagramGrid' : ''}"><div class="paper readerStage"><div class="row pad"><h2>${ic('diagram')}${esc(diagram?.btitle || r.kind)}</h2>${button('bookRestart', '从头演示', 'reset', 'link')}</div>${stage}
- ${r.steps ? '' : '<p id="bookNote" aria-live="polite"></p>'}${controls}<div class="readerBottom">${button('feedback', '这一步没看懂', 'flag', 'link')}<span>${frames.length} 步 · ${esc(r.topic)}</span></div></div>
- <aside>${side}${hint}</aside></div>`;
+ ${
+   pack
+     ? lessonTask(r, pack, model.example || pack.demo)
+     : `<p class="archived">旧版推演 · 仅供回看之前的步骤，尚未作为正式课堂收录。</p>
+ <section class="paper readerTask">${r.task ? `<p><b>题意</b>${esc(r.task)}</p>` : ''}<p><b>本次推演</b>${esc(r.q)}</p></section>`
+ }
+ <div class="readerGrid ${diagram ? 'diagramGrid' : ''}"><div class="paper readerStage"><div class="row pad"><h2>${ic('diagram')}${esc(diagram?.btitle || r.kind)}</h2>${model?.routes?.length ? button('riverRoutes', `看 ${model.routes.length} 条路线`, '', 'link routeEntry') : ''}${button('bookRestart', '从头演示', 'reset', 'link')}</div>${stage}
+ ${controls}${diagram ? '<div class="frameInfo"><div class="bookLive" id="bookLive"></div><button type="button" id="miniLine" data-act="seeLine"></button><p id="bookNote" aria-live="polite"></p></div>' : r.steps ? '' : '<p id="bookNote" aria-live="polite"></p>'}<div class="readerBottom">${button('feedback', '这一步没看懂', 'flag', 'link')}<span>${frames.length} 步 · ${esc(r.topic)}</span></div></div>
+ <aside>${side}${hint}</aside></div>${pack ? studyExtras(r, pack) : ''}`;
+  if (pack) bindClassroom();
   $('bookScrub').oninput = (e) => jumpReader(+e.target.value);
   drawReader();
 }
@@ -248,11 +300,12 @@ function drawReader() {
   if (diagram) {
     const svg = $('bookSVG');
     svg.replaceChildren();
-    diagram.draw(svg, f);
+    diagram.draw(svg, f, reader.model);
+    explainFrame(f);
     const code = $('bookCode');
     [...code.children].forEach((l, j) => l.classList.toggle('lit', j === f.line - 1));
     const line = code.children[f.line - 1];
-    if (line) code.scrollTop = line.offsetTop - (code.clientHeight - line.offsetHeight) / 2;
+    if (line) centerCode(line);
     // Only markup built by the bundled, fixed-data graphics is rendered here.
     $('bookLive').innerHTML = f.live || '';
     $('bookLive').hidden = !f.live;
@@ -311,7 +364,7 @@ function playReader(reset = false) {
       reader.i++;
       drawReader();
     },
-    (reader.diagram ? 1900 : 4000) / speed,
+    (reader.diagram ? 2400 : 4000) / speed,
   );
 }
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
